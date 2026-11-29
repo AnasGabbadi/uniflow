@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="UniFlow — Tests d'API REST (IP-47)" tests="53" time="0.911">
+  <testsuite name="Étudiants / Créer un étudiant (201, e-mail en minuscules)" id="246d8910-e2dd-4ab9-b99f-003d4ec720f9" timestamp="2026-11-29T21:28:33.674Z" tests="3" failures="0" errors="0" time="0.068">
+    <testcase name="Code HTTP 201" time="0.068" classname="EtudiantsCreerUnEtudiant201EMailEnMinuscules"/>
+    <testcase name="En-tête Location vers la ressource créée" time="0.068" classname="EtudiantsCreerUnEtudiant201EMailEnMinuscules"/>
+    <testcase name="Champs du contrat" time="0.068" classname="EtudiantsCreerUnEtudiant201EMailEnMinuscules"/>
+  </testsuite>
+  <testsuite name="Étudiants / Créer un second étudiant (201)" id="63c48fa2-1c2f-4a73-bca0-95b8cbfcf779" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="Code HTTP 201" time="0.009" classname="EtudiantsCreerUnSecondEtudiant201"/>
+  </testsuite>
+  <testsuite name="Étudiants / Lister les étudiants (200)" id="3825c8a6-def8-479c-b5ce-ec97a04287f1" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="Code HTTP 200" time="0.018" classname="EtudiantsListerLesEtudiants200"/>
+    <testcase name="Tableau contenant l'étudiant créé" time="0.018" classname="EtudiantsListerLesEtudiants200"/>
+  </testsuite>
+  <testsuite name="Étudiants / Rechercher (partiel, insensible à la casse)" id="e8fb0161-926b-4b27-9eb4-8bc525852299" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Code HTTP 200" time="0.010" classname="EtudiantsRechercherPartielInsensibleALaCasse"/>
+    <testcase name="Seul l'étudiant recherché est trouvé" time="0.010" classname="EtudiantsRechercherPartielInsensibleALaCasse"/>
+  </testsuite>
+  <testsuite name="Étudiants / Rechercher sans résultat ([])" id="51fa3440-fcd7-46f3-9ec3-6fe060403bd2" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Code HTTP 200" time="0.006" classname="EtudiantsRechercherSansResultat"/>
+    <testcase name="Tableau vide" time="0.006" classname="EtudiantsRechercherSansResultat"/>
+  </testsuite>
+  <testsuite name="Étudiants / Consulter un étudiant (200)" id="798eb959-fc9e-4f37-88b6-992f58855c30" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Code HTTP 200" time="0.007" classname="EtudiantsConsulterUnEtudiant200"/>
+    <testcase name="Étudiant demandé" time="0.007" classname="EtudiantsConsulterUnEtudiant200"/>
+  </testsuite>
+  <testsuite name="Étudiants / Modifier un étudiant (200)" id="d1416d28-9bf8-4629-a371-0420706bd712" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.046">
+    <testcase name="Code HTTP 200" time="0.046" classname="EtudiantsModifierUnEtudiant200"/>
+    <testcase name="Modifications renvoyées" time="0.046" classname="EtudiantsModifierUnEtudiant200"/>
+  </testsuite>
+  <testsuite name="Étudiants / Créer : données invalides (400 VALIDATION)" id="5714df84-8878-4000-8bdd-1d1c0dac4188" timestamp="2026-11-29T21:28:33.674Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Code HTTP 400" time="0.008" classname="EtudiantsCreerDonneesInvalides400Validation"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = VALIDATION" time="0.008" classname="EtudiantsCreerDonneesInvalides400Validation"/>
+    <testcase name="erreurs : tableau de {champ, message} signalant nom, email" time="0.008" classname="EtudiantsCreerDonneesInvalides400Validation"/>
+  </testsuite>
+  <testsuite name="Étudiants / Créer : JSON mal formé (400 REQUETE_INVALIDE)" id="80d39db6-486f-4ef4-8113-c7a3c1e0e89a" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="Code HTTP 400" time="0.012" classname="EtudiantsCreerJsonMalForme400RequeteInvalide"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = REQUETE_INVALIDE" time="0.012" classname="EtudiantsCreerJsonMalForme400RequeteInvalide"/>
+  </testsuite>
+  <testsuite name="Étudiants / Créer : e-mail déjà utilisé (409 EMAIL_DEJA_UTILISE)" id="43a4e2f0-e858-433b-a5ba-e10ca3ff0d5a" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Code HTTP 409" time="0.010" classname="EtudiantsCreerEMailDejaUtilise409EmailDejaUtilise"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = EMAIL_DEJA_UTILISE" time="0.010" classname="EtudiantsCreerEMailDejaUtilise409EmailDejaUtilise"/>
+  </testsuite>
+  <testsuite name="Étudiants / Modifier : e-mail d'un autre étudiant (409 EMAIL_DEJA_UTILISE)" id="5ea57bdb-114d-420b-890a-e421300bb60e" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Code HTTP 409" time="0.007" classname="EtudiantsModifierEMailDunAutreEtudiant409EmailDejaUtilise"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = EMAIL_DEJA_UTILISE" time="0.007" classname="EtudiantsModifierEMailDunAutreEtudiant409EmailDejaUtilise"/>
+  </testsuite>
+  <testsuite name="Étudiants / Consulter : identifiant inconnu (404 RESSOURCE_INTROUVABLE)" id="705ac220-7d4d-49a5-8aa7-074ecb1e2b91" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Code HTTP 404" time="0.006" classname="EtudiantsConsulterIdentifiantInconnu404RessourceIntrouvable"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE" time="0.006" classname="EtudiantsConsulterIdentifiantInconnu404RessourceIntrouvable"/>
+  </testsuite>
+  <testsuite name="Étudiants / Réponse d'erreur : type absent ou égal à about:blank (RFC 9457)" id="6a3ded48-9b53-4247-959b-018ccc416a05" timestamp="2026-11-29T21:28:33.674Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Code HTTP 404" time="0.006" classname="EtudiantsReponseDerreurTypeAbsentOuEgalAAboutBlankRfc9457"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE" time="0.006" classname="EtudiantsReponseDerreurTypeAbsentOuEgalAAboutBlankRfc9457"/>
+    <testcase name="type absent ou about:blank" time="0.006" classname="EtudiantsReponseDerreurTypeAbsentOuEgalAAboutBlankRfc9457"/>
+  </testsuite>
+  <testsuite name="Étudiants / Consulter : identifiant non numérique (400 REQUETE_INVALIDE)" id="bfd6f12d-2333-473e-b184-cdd3a34ee660" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Code HTTP 400" time="0.006" classname="EtudiantsConsulterIdentifiantNonNumerique400RequeteInvalide"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = REQUETE_INVALIDE" time="0.006" classname="EtudiantsConsulterIdentifiantNonNumerique400RequeteInvalide"/>
+  </testsuite>
+  <testsuite name="Étudiants / Nettoyage : supprimer l'étudiant (204)" id="b9c05044-e605-477f-a62f-6759771b4765" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="Code HTTP 204" time="0.010" classname="EtudiantsNettoyageSupprimerLetudiant204"/>
+  </testsuite>
+  <testsuite name="Étudiants / Nettoyage : supprimer le second étudiant (204)" id="797e4dfd-d987-4dc8-b845-32b02c5317df" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.043">
+    <testcase name="Code HTTP 204" time="0.043" classname="EtudiantsNettoyageSupprimerLeSecondEtudiant204"/>
+  </testsuite>
+  <testsuite name="Étudiants / Après suppression : étudiant introuvable (404)" id="15676eec-0d48-479c-b56c-1fccf593f1f7" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Code HTTP 404" time="0.005" classname="EtudiantsApresSuppressionEtudiantIntrouvable404"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE" time="0.005" classname="EtudiantsApresSuppressionEtudiantIntrouvable404"/>
+  </testsuite>
+  <testsuite name="Formations / Créer une formation (201, OUVERTE par défaut)" id="3852bf37-8c4f-4bde-a391-93e142311f61" timestamp="2026-11-29T21:28:33.674Z" tests="3" failures="0" errors="0" time="0.046">
+    <testcase name="Code HTTP 201" time="0.046" classname="FormationsCreerUneFormation201OuverteParDefaut"/>
+    <testcase name="En-tête Location vers la ressource créée" time="0.046" classname="FormationsCreerUneFormation201OuverteParDefaut"/>
+    <testcase name="Champs du contrat" time="0.046" classname="FormationsCreerUneFormation201OuverteParDefaut"/>
+  </testsuite>
+  <testsuite name="Formations / Créer une formation FERMEE sans description (201)" id="535c76c1-ef43-429b-91c3-dec0627d58c3" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.040">
+    <testcase name="Code HTTP 201" time="0.040" classname="FormationsCreerUneFormationFermeeSansDescription201"/>
+    <testcase name="Statut fourni enregistré, description null" time="0.040" classname="FormationsCreerUneFormationFermeeSansDescription201"/>
+  </testsuite>
+  <testsuite name="Formations / Lister les formations (200)" id="32041692-ce6c-4ea5-bb0b-38b194223190" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Code HTTP 200" time="0.009" classname="FormationsListerLesFormations200"/>
+    <testcase name="Tableau contenant la formation créée, avec ses places restantes" time="0.009" classname="FormationsListerLesFormations200"/>
+  </testsuite>
+  <testsuite name="Formations / Consulter une formation (200)" id="94ed43b2-6e89-4703-8475-6162bd384109" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Code HTTP 200" time="0.007" classname="FormationsConsulterUneFormation200"/>
+    <testcase name="Formation demandée" time="0.007" classname="FormationsConsulterUneFormation200"/>
+  </testsuite>
+  <testsuite name="Formations / Modifier sans statut : statut conservé (200)" id="9a534397-a0c1-4907-99e8-b0e3a4b14587" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Code HTTP 200" time="0.010" classname="FormationsModifierSansStatutStatutConserve200"/>
+    <testcase name="Capacité modifiée, statut FERMEE conservé" time="0.010" classname="FormationsModifierSansStatutStatutConserve200"/>
+  </testsuite>
+  <testsuite name="Formations / Étudiants inscrits : aucun ([])" id="5550818e-c4db-47e6-b984-ad45a341e4b1" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Code HTTP 200" time="0.008" classname="FormationsEtudiantsInscritsAucun"/>
+    <testcase name="Tableau vide" time="0.008" classname="FormationsEtudiantsInscritsAucun"/>
+  </testsuite>
+  <testsuite name="Formations / Nettoyage : supprimer la formation (204)" id="154e216c-1232-463d-bd71-1d3f0c45a872" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.039">
+    <testcase name="Code HTTP 204" time="0.039" classname="FormationsNettoyageSupprimerLaFormation204"/>
+  </testsuite>
+  <testsuite name="Formations / Nettoyage : supprimer la formation FERMEE (204)" id="0e62eaa2-b30f-40af-9e5e-a83be91615a2" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.025">
+    <testcase name="Code HTTP 204" time="0.025" classname="FormationsNettoyageSupprimerLaFormationFermee204"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Préparation : étudiant A" id="ee8dba3c-76d3-4ab3-8b1c-0ce8a8ca1af5" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.038">
+    <testcase name="Code HTTP 201" time="0.038" classname="InscriptionsPreparationEtudiantA"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Préparation : étudiant B" id="bd5ef44c-367c-4f03-8ae7-d6c21d4e2050" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.034">
+    <testcase name="Code HTTP 201" time="0.034" classname="InscriptionsPreparationEtudiantB"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Préparation : étudiant C" id="47a172e5-573d-4eaa-b19b-acf68f48212f" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="Code HTTP 201" time="0.008" classname="InscriptionsPreparationEtudiantC"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Préparation : formation (capacité 2)" id="6ea9fbee-6672-4f1c-8a0b-a2ad04d6cb23" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.035">
+    <testcase name="Code HTTP 201" time="0.035" classname="InscriptionsPreparationFormationCapacite2"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Inscrire A (201, EN_ATTENTE, date du jour)" id="03b5717f-7d5d-4075-94e4-ced352177d73" timestamp="2026-11-29T21:28:33.674Z" tests="3" failures="0" errors="0" time="0.013">
+    <testcase name="Code HTTP 201" time="0.013" classname="InscriptionsInscrireA201EnAttenteDateDuJour"/>
+    <testcase name="En-tête Location vers la ressource créée" time="0.013" classname="InscriptionsInscrireA201EnAttenteDateDuJour"/>
+    <testcase name="Inscription du contrat" time="0.013" classname="InscriptionsInscrireA201EnAttenteDateDuJour"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Places restantes décrémentées (1)" id="542d9290-e503-40b7-86a0-68c645eb6fef" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Code HTTP 200" time="0.005" classname="InscriptionsPlacesRestantesDecrementees1"/>
+    <testcase name="placesRestantes = 1" time="0.005" classname="InscriptionsPlacesRestantesDecrementees1"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Inscrire A deux fois (409 INSCRIPTION_EN_DOUBLE)" id="5644f299-7b92-4eb7-8060-a99e2d6a0c9b" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Code HTTP 409" time="0.006" classname="InscriptionsInscrireADeuxFois409InscriptionEnDouble"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = INSCRIPTION_EN_DOUBLE" time="0.006" classname="InscriptionsInscrireADeuxFois409InscriptionEnDouble"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Inscrire B (201)" id="a38d2fb0-7389-422a-a9e8-8578f090df7b" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.039">
+    <testcase name="Code HTTP 201" time="0.039" classname="InscriptionsInscrireB201"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Inscrire C : formation complète (409 FORMATION_COMPLETE)" id="51f72b06-caba-4430-9d9c-4d1ca8e2d64f" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Code HTTP 409" time="0.008" classname="InscriptionsInscrireCFormationComplete409FormationComplete"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = FORMATION_COMPLETE" time="0.008" classname="InscriptionsInscrireCFormationComplete409FormationComplete"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Inscrire : étudiant inconnu (404 RESSOURCE_INTROUVABLE)" id="67b57034-334d-4b55-8f1b-db03b582f9e7" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Code HTTP 404" time="0.005" classname="InscriptionsInscrireEtudiantInconnu404RessourceIntrouvable"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE" time="0.005" classname="InscriptionsInscrireEtudiantInconnu404RessourceIntrouvable"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Inscrire : formation inconnue (404 RESSOURCE_INTROUVABLE)" id="0570d1b9-6376-4e93-ad8f-67448541c5cc" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Code HTTP 404" time="0.005" classname="InscriptionsInscrireFormationInconnue404RessourceIntrouvable"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE" time="0.005" classname="InscriptionsInscrireFormationInconnue404RessourceIntrouvable"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Inscrire : corps vide (400 VALIDATION)" id="d6ad3a2f-56cd-4a8e-af4d-5a4246b32198" timestamp="2026-11-29T21:28:33.674Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Code HTTP 400" time="0.004" classname="InscriptionsInscrireCorpsVide400Validation"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = VALIDATION" time="0.004" classname="InscriptionsInscrireCorpsVide400Validation"/>
+    <testcase name="erreurs : tableau de {champ, message} signalant etudiantId, formationId" time="0.004" classname="InscriptionsInscrireCorpsVide400Validation"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Lister les inscriptions (200)" id="b73e5d43-659d-49e1-8db8-a0c48d53f02c" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Code HTTP 200" time="0.008" classname="InscriptionsListerLesInscriptions200"/>
+    <testcase name="Tableau contenant l'inscription de A" time="0.008" classname="InscriptionsListerLesInscriptions200"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Consulter une inscription (200)" id="f23f43fa-c09f-4f18-bd72-95d0868a93f4" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Code HTTP 200" time="0.006" classname="InscriptionsConsulterUneInscription200"/>
+    <testcase name="Inscription demandée" time="0.006" classname="InscriptionsConsulterUneInscription200"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Consulter : identifiant inconnu (404 RESSOURCE_INTROUVABLE)" id="c86ba096-1719-4628-bd07-9bdbae2eeeb7" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Code HTTP 404" time="0.005" classname="InscriptionsConsulterIdentifiantInconnu404RessourceIntrouvable"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE" time="0.005" classname="InscriptionsConsulterIdentifiantInconnu404RessourceIntrouvable"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Valider A : EN_ATTENTE → VALIDEE (200)" id="af7ca336-8020-4dac-bb2e-254d831fa45a" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.039">
+    <testcase name="Code HTTP 200" time="0.039" classname="InscriptionsValiderAEnAttenteValidee200"/>
+    <testcase name="Statut VALIDEE" time="0.039" classname="InscriptionsValiderAEnAttenteValidee200"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Valider A encore : VALIDEE → VALIDEE (409 TRANSITION_INTERDITE)" id="ea0fd2d3-b9c2-4da2-808c-9e751a97b68e" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Code HTTP 409" time="0.005" classname="InscriptionsValiderAEncoreValideeValidee409TransitionInterdite"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = TRANSITION_INTERDITE" time="0.005" classname="InscriptionsValiderAEncoreValideeValidee409TransitionInterdite"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Annuler B : EN_ATTENTE → ANNULEE (200)" id="af01c311-4540-4d8e-a179-e3d98e046b3f" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.036">
+    <testcase name="Code HTTP 200" time="0.036" classname="InscriptionsAnnulerBEnAttenteAnnulee200"/>
+    <testcase name="Statut ANNULEE" time="0.036" classname="InscriptionsAnnulerBEnAttenteAnnulee200"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Valider B : ANNULEE → VALIDEE (409 TRANSITION_INTERDITE)" id="6bf16b96-8998-46ea-8db2-3681cf1acf63" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Code HTTP 409" time="0.005" classname="InscriptionsValiderBAnnuleeValidee409TransitionInterdite"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = TRANSITION_INTERDITE" time="0.005" classname="InscriptionsValiderBAnnuleeValidee409TransitionInterdite"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Changer le statut sans statut (400 VALIDATION)" id="8450be4f-6cdb-4e5d-aaa3-5da1f1346b26" timestamp="2026-11-29T21:28:33.674Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Code HTTP 400" time="0.004" classname="InscriptionsChangerLeStatutSansStatut400Validation"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = VALIDATION" time="0.004" classname="InscriptionsChangerLeStatutSansStatut400Validation"/>
+    <testcase name="erreurs : tableau de {champ, message} signalant statut" time="0.004" classname="InscriptionsChangerLeStatutSansStatut400Validation"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Changer le statut : inscription inconnue (404 RESSOURCE_INTROUVABLE)" id="ab13b462-31a1-482e-9351-d43fd65fe335" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Code HTTP 404" time="0.008" classname="InscriptionsChangerLeStatutInscriptionInconnue404RessourceIntrouvable"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE" time="0.008" classname="InscriptionsChangerLeStatutInscriptionInconnue404RessourceIntrouvable"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Étudiants inscrits : A seulement (B annulée)" id="8016821e-418e-4d1a-a1af-8151c05d343a" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Code HTTP 200" time="0.006" classname="InscriptionsEtudiantsInscritsASeulementBAnnulee"/>
+    <testcase name="Seuls les inscrits EN_ATTENTE ou VALIDEE" time="0.006" classname="InscriptionsEtudiantsInscritsASeulementBAnnulee"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Inscrire C : la place libérée par B est disponible (201)" id="964fd2ab-93eb-463d-bec1-08fa451aa48c" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.036">
+    <testcase name="Code HTTP 201" time="0.036" classname="InscriptionsInscrireCLaPlaceLibereeParBEstDisponible201"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Nettoyage : supprimer l'étudiant A et ses inscriptions (204)" id="f2b17105-8929-4ac2-b8f1-8b2795ba9f50" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="Code HTTP 204" time="0.007" classname="InscriptionsNettoyageSupprimerLetudiantAEtSesInscriptions204"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Nettoyage : supprimer l'étudiant B et ses inscriptions (204)" id="7feb3871-e171-4051-9989-918e67c98eb2" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.037">
+    <testcase name="Code HTTP 204" time="0.037" classname="InscriptionsNettoyageSupprimerLetudiantBEtSesInscriptions204"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Nettoyage : supprimer l'étudiant C et ses inscriptions (204)" id="ea841073-b064-4ca8-ad5f-d1a1da5231cd" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.036">
+    <testcase name="Code HTTP 204" time="0.036" classname="InscriptionsNettoyageSupprimerLetudiantCEtSesInscriptions204"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Après suppression de A : inscription supprimée en cascade (404)" id="779247aa-3911-46a1-9130-4da97faad6fc" timestamp="2026-11-29T21:28:33.674Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Code HTTP 404" time="0.005" classname="InscriptionsApresSuppressionDeAInscriptionSupprimeeEnCascade404"/>
+    <testcase name="Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE" time="0.005" classname="InscriptionsApresSuppressionDeAInscriptionSupprimeeEnCascade404"/>
+  </testsuite>
+  <testsuite name="Inscriptions / Nettoyage : supprimer la formation (204)" id="e3a40dde-6cd0-4d0d-a50b-9ccaab0cd038" timestamp="2026-11-29T21:28:33.674Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="Code HTTP 204" time="0.007" classname="InscriptionsNettoyageSupprimerLaFormation204"/>
+  </testsuite>
+</testsuites>
