@@ -4,6 +4,10 @@ import com.isga.uniflow.inscription.dto.InscriptionRequest;
 import com.isga.uniflow.inscription.dto.InscriptionResponse;
 import com.isga.uniflow.inscription.dto.StatutInscriptionRequest;
 import com.isga.uniflow.inscription.service.InscriptionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +25,7 @@ import java.util.List;
 /**
  * Endpoints REST des inscriptions. Aucune logique métier ici : on délègue au service.
  */
+@Tag(name = "Inscriptions", description = "Inscription des étudiants aux formations, consultation, validation et annulation")
 @RestController
 @RequestMapping("/api/inscriptions")
 public class InscriptionController {
@@ -36,6 +41,13 @@ public class InscriptionController {
      * Réponses : 201 Created (avec l'en-tête Location), 400 si données invalides,
      * 404 si l'étudiant ou la formation n'existe pas, 409 si doublon ou formation complète.
      */
+    @Operation(summary = "Inscrire un étudiant à une formation")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Inscription créée (en-tête Location renseigné)"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Étudiant ou formation introuvable"),
+            @ApiResponse(responseCode = "409", description = "Inscription en double ou formation complète")
+    })
     @PostMapping
     public ResponseEntity<InscriptionResponse> inscrire(@Valid @RequestBody InscriptionRequest request) {
         InscriptionResponse response = inscriptionService.creer(request);
@@ -51,6 +63,10 @@ public class InscriptionController {
     /**
      * Liste toutes les inscriptions (liste vide s'il n'y en a aucune).
      */
+    @Operation(summary = "Lister les inscriptions")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des inscriptions (vide s'il n'y en a aucune)")
+    })
     @GetMapping
     public ResponseEntity<List<InscriptionResponse>> lister() {
         return ResponseEntity.ok(inscriptionService.lister());
@@ -60,6 +76,12 @@ public class InscriptionController {
      * Renvoie une inscription par son identifiant.
      * Réponses : 200 OK, 404 si l'identifiant est inconnu, 400 si l'identifiant n'est pas un nombre.
      */
+    @Operation(summary = "Consulter une inscription")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Détail de l'inscription"),
+            @ApiResponse(responseCode = "400", description = "Identifiant invalide (non numérique)"),
+            @ApiResponse(responseCode = "404", description = "Inscription introuvable")
+    })
     @GetMapping("/{id}")
     public ResponseEntity<InscriptionResponse> trouverParId(@PathVariable Integer id) {
         return ResponseEntity.ok(inscriptionService.trouverParId(id));
@@ -72,6 +94,13 @@ public class InscriptionController {
      * Réponses : 200 OK, 400 si statut absent/inconnu, 404 si l'inscription est inconnue,
      * 409 si la transition de statut est interdite.
      */
+    @Operation(summary = "Changer le statut d'une inscription (valider ou annuler)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Statut modifié"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Inscription introuvable"),
+            @ApiResponse(responseCode = "409", description = "Transition de statut interdite")
+    })
     @PatchMapping("/{id}/statut")
     public ResponseEntity<InscriptionResponse> changerStatut(@PathVariable Integer id,
                                                              @Valid @RequestBody StatutInscriptionRequest request) {

@@ -1,0 +1,84 @@
+# PostgreSQL : un StatefulSet (et non un Deployment) car la base garde un état
+# et doit conserver son disque (PersistentVolumeClaim) d'un redémarrage à l'autre.
+#
+# Stockage : volumeClaimTemplates crée automatiquement le PVC "donnees-postgres-0" (1 Gi).
+# Minikube le satisfait avec sa classe de stockage par défaut "standard" (provisionneur hostPath) :
+# le volume survit à la suppression ou à la recréation du pod postgres-0.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: uniflow
+  labels:
+    app: postgres
+spec:
+  serviceName: postgres          # Service headless défini dans service.yaml
+  replicas: 1
+  # Les PVC sont conservés si le StatefulSet est supprimé ou réduit : on ne perd jamais les données par accident.
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      # Laisse PostgreSQL s'arrêter proprement (écriture des données en attente) avant l'arrêt forcé.
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: postgres
+          image: postgres:16-alpine     # même image que compose.yaml et Testcontainers
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: uniflow-config
+                  key: POSTGRES_DB
+            # Mêmes identifiants que ceux de l'application : une seule source (le Secret)
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: uniflow-db-secret
+                  key: DB_USERNAME
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: uniflow-db-secret
+                  key: DB_PASSWORD
+            # Sous-dossier : le volume monté contient un dossier "lost+found" que PostgreSQL refuse
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: donnees
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: ["ReadWriteOnce"]   # monté en lecture/écriture par un seul nœud
+        # storageClassName absent : on utilise la classe par défaut du cluster (Minikube : "standard").
+        resources:
+          requests:
+            storage: 1Gi

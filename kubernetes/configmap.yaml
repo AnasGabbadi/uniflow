@@ -1,11 +1,18 @@
-﻿apiVersion: v1
+# Configuration NON sensible de l'application.
+# Règle : tout ce qui est dans ce fichier peut être commité et lu par tout le monde.
+# Les identifiants de la base (utilisateur, mot de passe) vont dans le Secret, jamais ici.
+apiVersion: v1
 kind: ConfigMap
 metadata:
   name: uniflow-config
   namespace: uniflow
+  labels:
+    app.kubernetes.io/part-of: uniflow
 data:
-  POSTGRES_DB: "uniflow"
-  POSTGRES_USER: "uniflow"
+  # URL JDBC lue par application.properties (spring.datasource.url).
+  # "postgres" est le nom DNS du Service PostgreSQL dans le cluster. L'URL ne contient pas de mot de passe.
   DB_URL: "jdbc:postgresql://postgres:5432/uniflow"
-  DB_USERNAME: "uniflow"
+  # Port HTTP de Spring Boot (server.port).
   SERVER_PORT: "8080"
+  # Nom de la base créée au premier démarrage de PostgreSQL (doit correspondre à DB_URL).
+  POSTGRES_DB: "uniflow"

@@ -1,99 +1,102 @@
-# Déploiement UniFlow sur Kubernetes
+# Déploiement Kubernetes — UniFlow
 
-Ce dossier contient les manifestes Kubernetes permettant de déployer l'API UniFlow avec PostgreSQL.
+Déploiement local de l'API Spring Boot et de PostgreSQL avec Docker Desktop Kubernetes.
 
-## Prérequis
+## 1. Prérequis
 
-- Docker Desktop avec Kubernetes activé.
-- Docker et kubectl installés.
-- L'image Docker `uniflow:latest` disponible localement.
+- Docker Desktop démarré.
+- Kubernetes activé dans Docker Desktop.
+- kubectl installé.
+- Fichier `.env` à la racine contenant `DB_USERNAME` et `DB_PASSWORD`.
 
-## 1. Vérifier Kubernetes
+## 2. Vérifier Kubernetes
 
 ```powershell
-kubectl config current-context
+kubectl config use-context docker-desktop
 kubectl get nodes
 ```
 
-Le contexte utilisé est `docker-desktop`.
+Le nœud `docker-desktop` doit être `Ready`.
 
-## 2. Créer le namespace et la configuration
-
-```powershell
-kubectl apply -f .\kubernetes\namespace.yaml
-kubectl apply -f .\kubernetes\configmap.yaml
-```
-
-## 3. Créer le Secret
-
-Le Secret `uniflow-secret` contient les variables sensibles :
-- `POSTGRES_PASSWORD`
-- `DB_PASSWORD`
-
-Les mots de passe ne doivent jamais être enregistrés en clair dans Git.
-
-## 4. Déployer PostgreSQL
+## 3. Construire l'image API
 
 ```powershell
-kubectl apply -f .\kubernetes\postgres-statefulset.yaml
-kubectl apply -f .\kubernetes\postgres-service.yaml
+docker build -t uniflow:latest ./backend
 ```
 
-Vérifier :
+## 4. Créer le namespace et la configuration
+
+```powershell
+kubectl apply -f kubernetes/namespace.yaml
+kubectl apply -f kubernetes/configmap.yaml
+```
+
+## 5. Créer le Secret
+
+```powershell
+.\kubernetes\create-secret.ps1
+```
+
+Le script utilise les variables `DB_USERNAME` et `DB_PASSWORD` du fichier `.env`. Ne jamais publier les mots de passe.
+
+## 6. Déployer PostgreSQL et l'API
+
+```powershell
+kubectl apply -f kubernetes/postgres/
+kubectl apply -f kubernetes/app/
+```
+
+## 7. Vérifier le déploiement
 
 ```powershell
 kubectl get pods -n uniflow
-kubectl get pvc -n uniflow
 kubectl get services -n uniflow
+kubectl get pvc -n uniflow
+kubectl logs -n uniflow deployment/uniflow-backend --tail=50
 ```
 
-## 5. Déployer l'API
+## 8. Accéder à l'API depuis le poste local
+
+Dans un premier terminal :
 
 ```powershell
-kubectl apply -f .\kubernetes\deployment.yaml
-kubectl apply -f .\kubernetes\service.yaml
+kubectl port-forward -n uniflow service/uniflow-backend 8081:8080
 ```
 
-Vérifier :
-
-```powershell
-kubectl get deployments -n uniflow
-kubectl get pods -n uniflow
-kubectl logs deployment/uniflow-api -n uniflow
-```
-
-L'API se connecte à PostgreSQL via :
-
-`jdbc:postgresql://postgres:5432/uniflow`
-
-## 6. Accéder à l'API depuis Windows
-
-Le Service `uniflow-api` est de type `ClusterIP`.
-
-```powershell
-kubectl port-forward -n uniflow service/uniflow-api 8081:8080
-```
-
-Garder ce terminal ouvert.
-
-URL de santé : http://localhost:8081/actuator/health
-
-Documentation Swagger : http://localhost:8081/swagger-ui.html
-
-Test PowerShell :
+Dans un deuxième terminal :
 
 ```powershell
 Invoke-WebRequest http://localhost:8081/actuator/health -UseBasicParsing
 ```
 
-Une réponse HTTP 200 avec le statut `UP` confirme que l'API répond correctement.
+Résultat attendu : HTTP 200 et état `UP`.
 
-Pour arrêter le port-forward, utiliser `Ctrl + C`.
+## 9. Configuration
 
-## 7. Nettoyage
+| Variable | Source |
+|---|---|
+| DB_URL | ConfigMap `uniflow-config` |
+| SERVER_PORT | ConfigMap `uniflow-config` |
+| POSTGRES_DB | ConfigMap `uniflow-config` |
+| DB_USERNAME | Secret `uniflow-db-secret` |
+| DB_PASSWORD | Secret `uniflow-db-secret` |
 
-Attention : cette commande supprime toutes les ressources du namespace, y compris le stockage persistant.
+L'API se connecte à PostgreSQL via `jdbc:postgresql://postgres:5432/uniflow`.
+
+## 10. Stockage persistant
+
+PostgreSQL utilise un StatefulSet et un PersistentVolumeClaim nommé `donnees-postgres-0`.
+
+```powershell
+kubectl get statefulset,services,pvc -n uniflow
+```
+
+Attention : la suppression du PVC ou du namespace peut entraîner la perte des données.
+
+## 11. Nettoyage
 
 ```powershell
 kubectl delete namespace uniflow
 ```
+
+Cette commande supprime toutes les ressources du projet dans ce namespace, y compris les données persistantes.
