@@ -1,0 +1,72 @@
+# Application Spring Boot (back-end UniFlow).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: uniflow-backend
+  namespace: uniflow
+  labels:
+    app: uniflow-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: uniflow-backend
+  template:
+    metadata:
+      labels:
+        app: uniflow-backend
+    spec:
+      # Attend que PostgreSQL accepte les connexions avant de lancer Spring Boot
+      # (évite des redémarrages inutiles pendant que la base démarre).
+      initContainers:
+        - name: attendre-postgres
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z postgres 5432; do echo 'en attente de postgres...'; sleep 2; done"]
+      containers:
+        - name: uniflow-backend
+          # Image construite en local puis chargée dans Minikube (voir README) : jamais téléchargée.
+          image: uniflow:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Non sensible : ConfigMap
+            - name: DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: uniflow-config
+                  key: DB_URL
+            - name: SERVER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: uniflow-config
+                  key: SERVER_PORT
+            # Sensible : Secret
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: uniflow-db-secret
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: uniflow-db-secret
+                  key: DB_PASSWORD
+          # Spring Boot + Flyway mettent quelques dizaines de secondes à démarrer.
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 768Mi

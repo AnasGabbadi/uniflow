@@ -1,0 +1,14 @@
+# Configuration NON sensible de l'application (aucun mot de passe ici).
+# Les identifiants de la base sont dans le Secret (voir secret.yaml.example).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uniflow-config
+  namespace: uniflow
+data:
+  # Lus par application.properties (spring.datasource.url, server.port).
+  # "postgres" est le nom du Service PostgreSQL dans le cluster (DNS interne).
+  DB_URL: "jdbc:postgresql://postgres:5432/uniflow"
+  SERVER_PORT: "8080"
+  # Nom de la base créée au premier démarrage de PostgreSQL.
+  POSTGRES_DB: "uniflow"
