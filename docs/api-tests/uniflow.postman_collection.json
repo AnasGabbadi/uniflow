@@ -1,0 +1,3016 @@
+{
+  "info": {
+    "_postman_id": "05099d05-8b05-5bf5-adea-88ede90a6b8c",
+    "name": "UniFlow — Tests d'API REST (IP-47)",
+    "description": "Tests d'API du contrat docs/api-contract.md. Mode d'emploi : docs/api-tests/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Étudiants",
+      "description": "Comportements conformes au contrat (§3). Données uniques, supprimées à la fin du dossier.",
+      "item": [
+        {
+          "name": "Créer un étudiant (201, e-mail en minuscules)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etuNom}}\", \"prenom\": \"Sara\", \"email\": \"{{etuEmailMaj}}\", \"telephone\": \"+212 6 12 34 56 78\", \"adresse\": \"12 rue des Écoles, Casablanca\", \"dateNaissance\": \"2003-04-21\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etuNom', 'Pmnom{u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etuEmail', 'pm.{u}@test.uniflow'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etuEmailMaj', pm.collectionVariables.get('etuEmail').toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('etudiantId', pm.response.json().id); }",
+                  "pm.test('En-tête Location vers la ressource créée', () => {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/' + pm.response.json().id + '$'));",
+                  "});",
+                  "pm.test('Champs du contrat', () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.be.a('number');",
+                  "    pm.expect(b.nom).to.eql(pm.collectionVariables.get('etuNom'));",
+                  "    pm.expect(b.prenom).to.eql('Sara');",
+                  "    pm.expect(b.email, 'e-mail en minuscules').to.eql(pm.collectionVariables.get('etuEmail'));",
+                  "    pm.expect(b.telephone).to.eql('+212 6 12 34 56 78');",
+                  "    pm.expect(b.dateNaissance).to.eql('2003-04-21');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer un second étudiant (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etudiant2Nom}}\", \"prenom\": \"Postman\", \"email\": \"{{etudiant2Email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etudiant2Nom', 'Pm-{u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etudiant2Email', 'pm.{u}@test.uniflow'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('etudiant2', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les étudiants (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tableau contenant l'étudiant créé\", () => {",
+                  "    const ids = pm.response.json().map(e => e.id);",
+                  "    pm.expect(ids).to.include(pm.collectionVariables.get('etudiantId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rechercher (partiel, insensible à la casse)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants?recherche={{etuRecherche}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ],
+              "query": [
+                {
+                  "key": "recherche",
+                  "value": "{{etuRecherche}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etuRecherche', pm.collectionVariables.get('etuNom').slice(2).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Seul l\\'étudiant recherché est trouvé', () => {",
+                  "    pm.expect(pm.response.json().map(e => e.id)).to.eql([pm.collectionVariables.get('etudiantId')]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rechercher sans résultat ([])",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants?recherche=introuvable-{{$timestamp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ],
+              "query": [
+                {
+                  "key": "recherche",
+                  "value": "introuvable-{{$timestamp}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tableau vide', () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter un étudiant (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etudiantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etudiantId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Étudiant demandé', () => {",
+                  "    pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('etudiantId'));",
+                  "    pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get('etuEmail'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier un étudiant (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etudiantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etudiantId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etuNom}}\", \"prenom\": \"Modifié\", \"email\": \"{{etuEmail}}\", \"adresse\": \"Rabat\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Modifications renvoyées', () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.prenom).to.eql('Modifié');",
+                  "    pm.expect(b.adresse).to.eql('Rabat');",
+                  "    pm.expect(b.telephone, 'champ facultatif non fourni = null').to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer : données invalides (400 VALIDATION)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"\", \"prenom\": \"Test\", \"email\": \"pas-un-email\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = VALIDATION', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(400);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('VALIDATION');",
+                  "});",
+                  "pm.test('erreurs : tableau de {champ, message} signalant nom, email', () => {",
+                  "    const e = pm.response.json().erreurs;",
+                  "    pm.expect(e).to.be.an('array').that.is.not.empty;",
+                  "    e.forEach(x => { pm.expect(x.champ).to.be.a('string'); pm.expect(x.message).to.be.a('string').and.not.empty; });",
+                  "    const champs = e.map(x => x.champ);",
+                  "    ['nom', 'email'].forEach(c => pm.expect(champs).to.include(c));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer : JSON mal formé (400 REQUETE_INVALIDE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"Test\",",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = REQUETE_INVALIDE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(400);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('REQUETE_INVALIDE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer : e-mail déjà utilisé (409 EMAIL_DEJA_UTILISE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"Doublon\", \"prenom\": \"Postman\", \"email\": \"{{etuEmailMaj}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = EMAIL_DEJA_UTILISE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(409);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('EMAIL_DEJA_UTILISE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier : e-mail d'un autre étudiant (409 EMAIL_DEJA_UTILISE)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etudiant2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etudiant2}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"Doublon\", \"prenom\": \"Postman\", \"email\": \"{{etuEmail}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = EMAIL_DEJA_UTILISE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(409);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('EMAIL_DEJA_UTILISE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter : identifiant inconnu (404 RESSOURCE_INTROUVABLE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/2147483647",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "2147483647"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Réponse d'erreur : type absent ou égal à about:blank (RFC 9457)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/2147483647",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "2147483647"
+              ]
+            },
+            "description": "Contrat §6 : un type absent équivaut à about:blank (ancien écart E11, corrigé dans le contrat)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});",
+                  "pm.test('type absent ou about:blank', () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(!('type' in b) || b.type === 'about:blank', 'type = ' + b.type).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter : identifiant non numérique (400 REQUETE_INVALIDE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "abc"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = REQUETE_INVALIDE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(400);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('REQUETE_INVALIDE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etudiantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etudiantId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer le second étudiant (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etudiant2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etudiant2}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Après suppression : étudiant introuvable (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etudiantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etudiantId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Formations",
+      "description": "Comportements conformes au contrat (§4). Les cas d'erreur des formations sont dans le dossier des écarts (E1).",
+      "item": [
+        {
+          "name": "Créer une formation (201, OUVERTE par défaut)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"intitule\": \"{{formIntitule}}\", \"description\": \"Conteneurisation et orchestration.\", \"duree\": 20, \"capaciteMax\": 25, \"dateDebut\": \"2027-03-01\", \"dateFin\": \"2027-03-15\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('formIntitule', 'Formation Postman {u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('formationId', pm.response.json().id); }",
+                  "pm.test('En-tête Location vers la ressource créée', () => {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/' + pm.response.json().id + '$'));",
+                  "});",
+                  "pm.test('Champs du contrat', () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.intitule).to.eql(pm.collectionVariables.get('formIntitule'));",
+                  "    pm.expect(b.description).to.eql('Conteneurisation et orchestration.');",
+                  "    pm.expect(b.duree).to.eql(20);",
+                  "    pm.expect(b.capaciteMax).to.eql(25);",
+                  "    pm.expect(b.dateDebut).to.eql('2027-03-01');",
+                  "    pm.expect(b.dateFin).to.eql('2027-03-15');",
+                  "    pm.expect(b.statut, 'statut par défaut').to.eql('OUVERTE');",
+                  "    pm.expect(b.placesRestantes).to.eql(25);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer une formation FERMEE sans description (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"intitule\": \"{{form2Intitule}}\", \"duree\": 20, \"capaciteMax\": 10, \"dateDebut\": \"2027-03-01\", \"dateFin\": \"2027-03-15\", \"statut\": \"FERMEE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('form2Intitule', 'Formation Postman {u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('formation2', pm.response.json().id); }",
+                  "pm.test('Statut fourni enregistré, description null', () => {",
+                  "    pm.expect(pm.response.json().statut).to.eql('FERMEE');",
+                  "    pm.expect(pm.response.json().description).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les formations (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tableau contenant la formation créée, avec ses places restantes', () => {",
+                  "    const f = pm.response.json().find(x => x.id === pm.collectionVariables.get('formationId'));",
+                  "    pm.expect(f).to.be.an('object');",
+                  "    pm.expect(f.placesRestantes).to.eql(25);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter une formation (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formationId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Formation demandée', () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.id).to.eql(pm.collectionVariables.get('formationId'));",
+                  "    ['intitule', 'description', 'duree', 'capaciteMax', 'dateDebut', 'dateFin', 'statut', 'placesRestantes']",
+                  "        .forEach(c => pm.expect(b).to.have.property(c));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier sans statut : statut conservé (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formation2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formation2}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"intitule\": \"{{form2Intitule}}\", \"duree\": 20, \"capaciteMax\": 15, \"dateDebut\": \"2027-03-01\", \"dateFin\": \"2027-03-15\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Capacité modifiée, statut FERMEE conservé', () => {",
+                  "    pm.expect(pm.response.json().capaciteMax).to.eql(15);",
+                  "    pm.expect(pm.response.json().statut).to.eql('FERMEE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Étudiants inscrits : aucun ([])",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formationId}}/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formationId}}",
+                "etudiants"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tableau vide', () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer la formation (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formationId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer la formation FERMEE (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formation2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formation2}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inscriptions",
+      "description": "Comportements conformes au contrat (§5). Les étudiants sont supprimés avant la formation : leurs inscriptions partent en cascade.",
+      "item": [
+        {
+          "name": "Préparation : étudiant A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etuANom}}\", \"prenom\": \"Postman\", \"email\": \"{{etuAEmail}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etuANom', 'Pm-{u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etuAEmail', 'pm.{u}@test.uniflow'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('etuA', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : étudiant B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etuBNom}}\", \"prenom\": \"Postman\", \"email\": \"{{etuBEmail}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etuBNom', 'Pm-{u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etuBEmail', 'pm.{u}@test.uniflow'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('etuB', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : étudiant C",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etuCNom}}\", \"prenom\": \"Postman\", \"email\": \"{{etuCEmail}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etuCNom', 'Pm-{u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etuCEmail', 'pm.{u}@test.uniflow'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('etuC', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : formation (capacité 2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"intitule\": \"{{formFIntitule}}\", \"duree\": 20, \"capaciteMax\": 2, \"dateDebut\": \"2027-03-01\", \"dateFin\": \"2027-03-15\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('formFIntitule', 'Formation Postman {u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('formF', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire A (201, EN_ATTENTE, date du jour)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuA}}, \"formationId\": {{formF}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('inscA', pm.response.json().id); }",
+                  "pm.test('En-tête Location vers la ressource créée', () => {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/' + pm.response.json().id + '$'));",
+                  "});",
+                  "pm.test('Inscription du contrat', () => {",
+                  "    const b = pm.response.json();",
+                  "    const d = new Date();",
+                  "    const aujourdHui = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');",
+                  "    pm.expect(b.statut).to.eql('EN_ATTENTE');",
+                  "    pm.expect(b.dateInscription).to.eql(aujourdHui);",
+                  "    pm.expect(b.etudiant.id).to.eql(pm.collectionVariables.get('etuA'));",
+                  "    pm.expect(b.etudiant.email).to.eql(pm.collectionVariables.get('etuAEmail'));",
+                  "    ['nom', 'prenom'].forEach(c => pm.expect(b.etudiant).to.have.property(c));",
+                  "    pm.expect(b.formation.id).to.eql(pm.collectionVariables.get('formF'));",
+                  "    pm.expect(b.formation.intitule).to.eql(pm.collectionVariables.get('formFIntitule'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Places restantes décrémentées (1)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formF}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formF}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('placesRestantes = 1', () => pm.expect(pm.response.json().placesRestantes).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire A deux fois (409 INSCRIPTION_EN_DOUBLE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuA}}, \"formationId\": {{formF}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = INSCRIPTION_EN_DOUBLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(409);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('INSCRIPTION_EN_DOUBLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire B (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuB}}, \"formationId\": {{formF}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('inscB', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire C : formation complète (409 FORMATION_COMPLETE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuC}}, \"formationId\": {{formF}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = FORMATION_COMPLETE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(409);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('FORMATION_COMPLETE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire : étudiant inconnu (404 RESSOURCE_INTROUVABLE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": 2147483647, \"formationId\": {{formF}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire : formation inconnue (404 RESSOURCE_INTROUVABLE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuC}}, \"formationId\": 2147483647}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire : corps vide (400 VALIDATION)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = VALIDATION', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(400);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('VALIDATION');",
+                  "});",
+                  "pm.test('erreurs : tableau de {champ, message} signalant etudiantId, formationId', () => {",
+                  "    const e = pm.response.json().erreurs;",
+                  "    pm.expect(e).to.be.an('array').that.is.not.empty;",
+                  "    e.forEach(x => { pm.expect(x.champ).to.be.a('string'); pm.expect(x.message).to.be.a('string').and.not.empty; });",
+                  "    const champs = e.map(x => x.champ);",
+                  "    ['etudiantId', 'formationId'].forEach(c => pm.expect(champs).to.include(c));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les inscriptions (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tableau contenant l'inscription de A\", () => {",
+                  "    pm.expect(pm.response.json().map(i => i.id)).to.include(pm.collectionVariables.get('inscA'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter une inscription (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscA}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Inscription demandée', () => {",
+                  "    pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('inscA'));",
+                  "    pm.expect(pm.response.json().statut).to.eql('EN_ATTENTE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter : identifiant inconnu (404 RESSOURCE_INTROUVABLE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/2147483647",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "2147483647"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Valider A : EN_ATTENTE → VALIDEE (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscA}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscA}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\": \"VALIDEE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut VALIDEE', () => pm.expect(pm.response.json().statut).to.eql('VALIDEE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Valider A encore : VALIDEE → VALIDEE (409 TRANSITION_INTERDITE)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscA}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscA}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\": \"VALIDEE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = TRANSITION_INTERDITE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(409);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('TRANSITION_INTERDITE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler B : EN_ATTENTE → ANNULEE (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscB}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscB}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\": \"ANNULEE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut ANNULEE', () => pm.expect(pm.response.json().statut).to.eql('ANNULEE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Valider B : ANNULEE → VALIDEE (409 TRANSITION_INTERDITE)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscB}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscB}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\": \"VALIDEE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = TRANSITION_INTERDITE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(409);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('TRANSITION_INTERDITE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Changer le statut sans statut (400 VALIDATION)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscA}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscA}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = VALIDATION', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(400);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('VALIDATION');",
+                  "});",
+                  "pm.test('erreurs : tableau de {champ, message} signalant statut', () => {",
+                  "    const e = pm.response.json().erreurs;",
+                  "    pm.expect(e).to.be.an('array').that.is.not.empty;",
+                  "    e.forEach(x => { pm.expect(x.champ).to.be.a('string'); pm.expect(x.message).to.be.a('string').and.not.empty; });",
+                  "    const champs = e.map(x => x.champ);",
+                  "    ['statut'].forEach(c => pm.expect(champs).to.include(c));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Changer le statut : inscription inconnue (404 RESSOURCE_INTROUVABLE)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/2147483647/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "2147483647",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\": \"VALIDEE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Étudiants inscrits : A seulement (B annulée)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formF}}/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formF}}",
+                "etudiants"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Seuls les inscrits EN_ATTENTE ou VALIDEE', () => {",
+                  "    pm.expect(pm.response.json().map(e => e.id)).to.eql([pm.collectionVariables.get('etuA')]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire C : la place libérée par B est disponible (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuC}}, \"formationId\": {{formF}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('inscC', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant A et ses inscriptions (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etuA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etuA}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant B et ses inscriptions (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etuB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etuB}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant C et ses inscriptions (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etuC}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etuC}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Après suppression de A : inscription supprimée en cascade (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscA}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer la formation (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formF}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formF}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Écarts au contrat (échecs attendus)",
+      "description": "Une requête par écart ouvert (E1, E3, E4, E5, E6), avec les assertions du contrat. Ces requêtes échouent tant que l'écart n'est pas corrigé. Les requêtes « Préparation » et « Nettoyage » doivent réussir. E2 et E11 n'ont pas de requête ici : ils ont été corrigés dans le contrat.",
+      "item": [
+        {
+          "name": "Préparation : étudiant X",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etuXNom}}\", \"prenom\": \"Postman\", \"email\": \"{{etuXEmail}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etuXNom', 'Pm-{u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etuXEmail', 'pm.{u}@test.uniflow'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('etuX', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : étudiant Y",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etuYNom}}\", \"prenom\": \"Postman\", \"email\": \"{{etuYEmail}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etuYNom', 'Pm-{u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etuYEmail', 'pm.{u}@test.uniflow'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('etuY', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : formation OUVERTE Z",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"intitule\": \"{{formZIntitule}}\", \"duree\": 20, \"capaciteMax\": 5, \"dateDebut\": \"2027-03-01\", \"dateFin\": \"2027-03-15\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('formZIntitule', 'Formation Postman {u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('formZ', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : formation FERMEE W",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"intitule\": \"{{formWIntitule}}\", \"duree\": 20, \"capaciteMax\": 5, \"dateDebut\": \"2027-03-01\", \"dateFin\": \"2027-03-15\", \"statut\": \"FERMEE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('formWIntitule', 'Formation Postman {u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('formW', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : inscrire X à Z",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuX}}, \"formationId\": {{formZ}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('inscXZ', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E1 : formation inconnue → 404 au format Problem Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/2147483647",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "2147483647"
+              ]
+            },
+            "description": "Écart E1. Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation E4/E5 : inscrire Y à Z (inscription que le filtre E4 doit exclure)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuY}}, \"formationId\": {{formZ}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('inscYZ', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation E5 : annuler l'inscription de Y",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscYZ}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscYZ}}",
+                "statut"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\": \"ANNULEE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E4 : filtre etudiantId de la liste des inscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions?etudiantId={{etuX}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ],
+              "query": [
+                {
+                  "key": "etudiantId",
+                  "value": "{{etuX}}"
+                }
+              ]
+            },
+            "description": "Écart E4. Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Seules les inscriptions de l'étudiant X sont renvoyées\", () => {",
+                  "    const l = pm.response.json();",
+                  "    pm.expect(l.map(i => i.id)).to.include(pm.collectionVariables.get('inscXZ'));",
+                  "    l.forEach(i => pm.expect(i.etudiant.id).to.eql(pm.collectionVariables.get('etuX')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E5 : réinscription après annulation → réactivation (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuY}}, \"formationId\": {{formZ}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Écart E5 (RG-03). Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Inscription annulée réactivée : même id, EN_ATTENTE', () => {",
+                  "    pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('inscYZ'));",
+                  "    pm.expect(pm.response.json().statut).to.eql('EN_ATTENTE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E6 : inscription à une formation FERMEE → 409 FORMATION_NON_OUVERTE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuY}}, \"formationId\": {{formW}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Écart E6. Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = FORMATION_NON_OUVERTE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(409);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('FORMATION_NON_OUVERTE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E3 : supprimer une formation avec inscriptions → 204 (cascade)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formZ}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formZ}}"
+              ]
+            },
+            "description": "Écart E3 (RG-12). Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant X et ses inscriptions (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etuX}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etuX}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant Y et ses inscriptions (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etuY}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etuY}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer la formation Z (sans inscription désormais)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formZ}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formZ}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Supprimée (204), ou déjà supprimée par la cascade E3 une fois corrigée (404)', () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer la formation W (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formW}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formW}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

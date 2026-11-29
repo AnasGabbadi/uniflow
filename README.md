@@ -146,6 +146,17 @@ DB_URL=jdbc:postgresql://localhost:5432/uniflow DB_PASSWORD=<votre mot de passe>
 
 > La base n'est pas exposée par défaut. Pour y accéder depuis votre PC, ajouter temporairement `ports: ["5432:5432"]` au service `db` (sans le commiter).
 
+## Documentation de l'API (Swagger)
+
+Une fois l'application démarrée (`docker compose up --build`) :
+
+| Ressource | URL |
+|---|---|
+| Swagger UI (tester les routes) | http://localhost:8080/swagger-ui.html |
+| Spécification OpenAPI (JSON) | http://localhost:8080/v3/api-docs |
+
+Chaque route indique son rôle et ses codes de réponse, groupés par ressource (Étudiants, Formations, Inscriptions). Le détail des champs et des erreurs reste décrit dans [`docs/api-contract.md`](docs/api-contract.md).
+
 ## Tests et qualité
 
 | Action | Commande |

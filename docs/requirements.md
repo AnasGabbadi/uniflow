@@ -41,6 +41,9 @@ Etudiant 1 ──── 0..* Inscription 0..* ──── 1 Formation
 | `intitule` | texte (150) | ✅ | Non vide, **unique** |
 | `duree` | entier | ✅ | Strictement positif, exprimé en **heures** |
 | `capacite_max` | entier | ✅ | Strictement positif |
+| `description` | texte (5000) | — | Facultative |
+| `date_debut` | date | ✅ | — |
+| `date_fin` | date | ✅ | Supérieure ou égale à `date_debut` |
 | `statut` | énumération | auto | `OUVERTE` (défaut), `FERMEE`, `ARCHIVEE` |
 
 ### 2.3 Inscription (`inscription`)
@@ -176,7 +179,7 @@ Les éléments suivants ne sont **pas** réalisés dans ce projet :
 
 | Point | Proposition | Décision |
 |---|---|---|
-| Dates de formation : le backlog (IP-26) prévoit des dates et la règle « date de fin ≥ date de début », mais le schéma V1 n'a pas de colonnes de dates | Ajouter `date_debut` et `date_fin` dans une migration `V2`, **ou** retirer ce critère d'IP-26 | _à décider_ |
-| Description de formation : prévue dans IP-26, absente du schéma | Ajouter une colonne `description` (texte, facultative) dans la même migration `V2` | _à décider_ |
-| Unité de `duree` | Heures | _à confirmer_ |
-| Suppression avec inscriptions | Cascade (schéma actuel) + confirmation dans l'interface | _à confirmer_ |
+| Dates de formation : le backlog (IP-26) prévoit des dates et la règle « date de fin ≥ date de début », mais le schéma V1 n'a pas de colonnes de dates | Ajouter `date_debut` et `date_fin` dans une migration `V2`, **ou** retirer ce critère d'IP-26 | Adopté (migration V3) |
+| Description de formation : prévue dans IP-26, absente du schéma | Ajouter une colonne `description` (texte, facultative) dans la même migration `V2` | Adopté (migration V3) |
+| Unité de `duree` | Heures | Heures |
+| Suppression avec inscriptions | Cascade (schéma actuel) + confirmation dans l'interface | Cascade + confirmation dans l'interface |

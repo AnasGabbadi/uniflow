@@ -89,8 +89,11 @@ Mêmes champs, **sans `id`**.
 {
   "id": 3,
   "intitule": "DevOps avec Docker et Kubernetes",
+  "description": "Conteneurisation, orchestration et déploiement continu.",
   "duree": 40,
   "capaciteMax": 25,
+  "dateDebut": "2027-01-10",
+  "dateFin": "2027-01-20",
   "statut": "OUVERTE",
   "placesRestantes": 7
 }
@@ -98,13 +101,18 @@ Mêmes champs, **sans `id`**.
 
 `placesRestantes` est calculé par l'API (`capaciteMax` − inscriptions `EN_ATTENTE` et `VALIDEE`). Il n'est **jamais** envoyé par le front.
 
+`description` vaut `null` si elle n'est pas renseignée. `dateDebut` et `dateFin` sont au format ISO `AAAA-MM-JJ`.
+
 ### Corps de requête (`POST` et `PUT`)
 
 ```json
 {
   "intitule": "DevOps avec Docker et Kubernetes",
+  "description": "Conteneurisation, orchestration et déploiement continu.",
   "duree": 40,
   "capaciteMax": 25,
+  "dateDebut": "2027-01-10",
+  "dateFin": "2027-01-20",
   "statut": "OUVERTE"
 }
 ```
@@ -112,9 +120,14 @@ Mêmes champs, **sans `id`**.
 | Champ | Obligatoire | Validation |
 |---|---|---|
 | `intitule` | ✅ | Non vide, 150 caractères maximum, unique |
+| `description` | — | 5000 caractères maximum |
 | `duree` | ✅ | Entier strictement positif, en **heures** |
 | `capaciteMax` | ✅ | Entier strictement positif, jamais inférieur aux inscriptions actives |
-| `statut` | — | `OUVERTE` (défaut), `FERMEE`, `ARCHIVEE` |
+| `dateDebut` | ✅ | Date ISO `AAAA-MM-JJ` |
+| `dateFin` | ✅ | Date ISO `AAAA-MM-JJ`, supérieure ou égale à `dateDebut` |
+| `statut` | — | `OUVERTE`, `FERMEE` ou `ARCHIVEE`. `OUVERTE` par défaut à la création. En modification, un statut absent laisse le statut actuel inchangé. |
+
+Si `dateFin` précède `dateDebut`, la réponse est un 400 `VALIDATION` dont le tableau `erreurs` contient une entrée de `champ` **`periodeValide`**.
 
 ### Étudiants d'une formation
 
@@ -193,6 +206,7 @@ Les objets liés sont **résumés** pour éviter les boucles de sérialisation J
 ## 6. Format des erreurs
 
 Toutes les erreurs utilisent le format standard **Problem Details** (RFC 9457), proposé nativement par Spring Boot (`ProblemDetail`), avec deux champs supplémentaires : `code` et `erreurs`.
+Le champ `type` peut être absent. Conformément à la RFC 9457 (§3.1.1), son absence équivaut à `about:blank`.
 
 ### Données invalides (400)
 
