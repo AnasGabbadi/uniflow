@@ -10,7 +10,7 @@ Ce document décrit la stratégie de test de l'API UniFlow, la base de données 
 | **Repository** | `@DataJpaTest` + Testcontainers | **PostgreSQL 16 réel** | Mapping JPA, contraintes SQL (unicité, clés étrangères, `CHECK`, `ON DELETE CASCADE`), requêtes personnalisées | `EtudiantRepositoryIntegrationTest`, `FormationRepositoryIntegrationTest`, `InscriptionRepositoryIntegrationTest` |
 | **Intégration (bout en bout)** | `@SpringBootTest` + MockMvc + Testcontainers | **PostgreSQL 16 réel** | Contrôleur → service → repository → base, sans aucun mock | `InscriptionFlowIntegrationTest`, `UniflowApplicationTests` |
 
-Les tests endpoint par endpoint sont des tests unitaires de contrôleur (IP-47). Les tests d'intégration ne les dupliquent pas : ils vérifient seulement que les couches fonctionnent ensemble.
+Les tests unitaires de contrôleur vérifient le câblage HTTP de chaque contrôleur avec un service simulé : ils ne passent pas par le gestionnaire d'erreurs global ni par la base. Les tests **endpoint par endpoint** vis-à-vis du contrat d'API sont les tests d'API de bout en bout d'IP-47 (voir [Tests d'API de bout en bout (IP-47)](#tests-dapi-de-bout-en-bout-ip-47)). `InscriptionFlowIntegrationTest` ne les duplique pas : il vérifie seulement que les couches fonctionnent ensemble sur un flux complet.
 
 Convention de nommage : les classes `*IntegrationTest` démarrent une base. Elles sont exécutées par Surefire, comme les `*Test`, avec un simple `./mvnw verify`.
 
@@ -30,6 +30,29 @@ Convention de nommage : les classes `*IntegrationTest` démarrent une base. Elle
 | `JOIN FETCH` sans `LazyInitializationException` | `…findAllAvecDetailsChargeEtudiantEtFormationSansRequeteParesseuse` |
 | Inscription, puis places restantes décrémentées (API complète) | `InscriptionFlowIntegrationTest.inscrireUnEtudiantDecrementeLesPlacesRestantesDeLaFormation` |
 | Double inscription → 409 `INSCRIPTION_EN_DOUBLE` (Problem Details) | `InscriptionFlowIntegrationTest.inscrireDeuxFoisLeMemeEtudiantRenvoie409AuFormatProblemDetails` |
+
+### Tests d'API de bout en bout (IP-47)
+
+Package `com.isga.uniflow.api` (`backend/src/test/java`), une classe par ressource :
+
+| Classe | Routes testées |
+|---|---|
+| `EtudiantApiTest` | `GET`, `POST /api/etudiants` (dont `?recherche=`), `GET`, `PUT`, `DELETE /api/etudiants/{id}` |
+| `FormationApiTest` | `GET`, `POST /api/formations`, `GET`, `PUT`, `DELETE /api/formations/{id}`, `GET /api/formations/{id}/etudiants` |
+| `InscriptionApiTest` | `GET`, `POST /api/inscriptions` (dont les filtres), `GET /api/inscriptions/{id}`, `PATCH /api/inscriptions/{id}/statut` |
+| `ApiTestSupport` | Socle commun : création des données par l'API, vérification du format Problem Details (`problemDetails`, `erreursSurLesChamps`, `typeAbsentOuAboutBlank`) |
+
+- **Chaîne complète, sans mock** : `@SpringBootTest` + `@AutoConfigureMockMvc` + `@Import(TestcontainersConfiguration.class)`. Chaque requête traverse le contrôleur, les **vrais** gestionnaires d'erreurs, le service et PostgreSQL.
+- **Le contrat fait référence** ([api-contract.md](api-contract.md)) : chaque route a ses cas positifs et ses cas négatifs (400 `VALIDATION` / `REQUETE_INVALIDE`, 404 `RESSOURCE_INTROUVABLE`, 409 avec le `code` du contrat). Les erreurs sont vérifiées au format Problem Details (`type` absent ou égal à `about:blank`, `title`, `status`, `detail`, `instance` égal au chemin appelé, `code`, et `erreurs` comme tableau de `{champ, message}`). Le texte des messages n'est jamais vérifié.
+- **Données** : créées par l'API, avec des valeurs uniques (`TestData.unique()`). Aucune dépendance au seed V2 ni à un total global.
+- **Écarts au contrat** : un test qui révèle un écart est écrit d'après le contrat, puis marqué `@Disabled("Écart E<n> au contrat : … — voir docs/api-tests/ecarts-contrat.md")`. Ces tests apparaissent comme *ignorés* (`Skipped`) dans le rapport Maven. Le registre des écarts et la procédure de correction sont dans [api-tests/ecarts-contrat.md](api-tests/ecarts-contrat.md).
+- **Collection Postman et preuve Newman** : [api-tests/](api-tests/README.md), pour tester une API réellement démarrée (Compose, Kubernetes).
+
+Pour vérifier que les tests désactivés détectent toujours leur écart, on peut les exécuter en neutralisant `@Disabled` (ils doivent **échouer**) :
+
+```bash
+./mvnw test -Dtest='*ApiTest' -Djunit.jupiter.conditions.deactivate=org.junit.*DisabledCondition
+```
 
 ## 2. La base de test : Testcontainers
 
@@ -91,6 +114,7 @@ Depuis `backend/` (Git Bash sous Windows) :
 ./mvnw clean verify                                   # tous les tests + rapport JaCoCo
 ./mvnw test -Dtest='*IntegrationTest'                 # seulement les tests repository / intégration
 ./mvnw test -Dtest=InscriptionRepositoryIntegrationTest
+./mvnw test -Dtest='*ApiTest'                         # seulement les tests d'API de bout en bout (IP-47)
 ./mvnw test -Dtest='!*IntegrationTest,!UniflowApplicationTests'   # seulement les tests unitaires (sans Docker)
 ```
 
