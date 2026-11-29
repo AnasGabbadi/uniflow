@@ -14,7 +14,8 @@ kubernetes/
 │   └── service.yaml          Service interne (ClusterIP) du back-end
 └── postgres/
     ├── statefulset.yaml      PostgreSQL avec disque persistant
-    └── service.yaml          Service headless "postgres"
+    ├── service.yaml          Service headless "postgres"
+    └── verifier-persistance.sh   Test : les données survivent à la recréation du pod
 ```
 
 ## Prérequis
@@ -88,6 +89,54 @@ Après modification de la ConfigMap ou du Secret : `kubectl rollout restart depl
 
 > **Un Secret Kubernetes n'est pas chiffré.** Il est seulement encodé en base64 et, par défaut, stocké tel quel dans etcd.
 > Ne jamais commiter de vraies valeurs. Détails et bonnes pratiques : [SECURITE.md](SECURITE.md).
+
+## Base de données et stockage persistant
+
+PostgreSQL tourne dans un **StatefulSet** (`postgres`, 1 réplique) exposé par le Service headless `postgres`.
+Le StatefulSet demande un disque de 1 Gi via `volumeClaimTemplates` : Kubernetes crée le **PersistentVolumeClaim**
+`donnees-postgres-0`, Minikube le lie à un volume (classe `standard`), et il est monté dans `/var/lib/postgresql/data`.
+
+```bash
+kubectl get statefulset,svc,pvc,pv -n uniflow        # PVC : STATUS = Bound
+kubectl describe pod postgres-0 -n uniflow           # section Volumes : donnees -> donnees-postgres-0
+```
+
+### Vérifier que les données survivent à la recréation du pod
+
+Automatique :
+
+```bash
+sh kubernetes/postgres/verifier-persistance.sh
+```
+
+Ou à la main :
+
+```bash
+# 1. Écrire une donnée
+kubectl exec -n uniflow postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE TABLE test_persistance (valeur text); INSERT INTO test_persistance VALUES ('"'"'bonjour'"'"');"'
+
+# 2. Supprimer le pod : le StatefulSet en recrée un, rattaché au même PVC
+kubectl delete pod postgres-0 -n uniflow
+kubectl wait --for=condition=ready pod/postgres-0 -n uniflow --timeout=180s
+
+# 3. La donnée est toujours là
+kubectl exec -n uniflow postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT * FROM test_persistance;"'
+kubectl exec -n uniflow postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DROP TABLE test_persistance;"'
+```
+
+### Quand les données sont-elles perdues ?
+
+| Action | Données |
+|---|---|
+| `kubectl delete pod postgres-0`, redémarrage, mise à jour de l'image | Conservées |
+| `kubectl delete statefulset postgres` ou réduction à 0 réplique | Conservées (le PVC est gardé) |
+| `minikube stop` puis `minikube start` | Conservées |
+| `kubectl delete pvc donnees-postgres-0 -n uniflow` | **Perdues** |
+| `kubectl delete namespace uniflow` ou `minikube delete` | **Perdues** |
+
+> Changer le Secret ne modifie rien sur le disque : si vous modifiez `DB_PASSWORD` après le premier démarrage,
+> PostgreSQL garde l'ancien mot de passe (il n'est lu qu'à l'initialisation d'une base vide).
+> Pour repartir de zéro : supprimer le PVC, puis le pod.
 
 ## Arrêt et nettoyage
 

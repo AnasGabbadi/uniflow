@@ -1,5 +1,9 @@
 # PostgreSQL : un StatefulSet (et non un Deployment) car la base garde un état
 # et doit conserver son disque (PersistentVolumeClaim) d'un redémarrage à l'autre.
+#
+# Stockage : volumeClaimTemplates crée automatiquement le PVC "donnees-postgres-0" (1 Gi).
+# Minikube le satisfait avec sa classe de stockage par défaut "standard" (provisionneur hostPath) :
+# le volume survit à la suppression ou à la recréation du pod postgres-0.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -10,6 +14,10 @@ metadata:
 spec:
   serviceName: postgres          # Service headless défini dans service.yaml
   replicas: 1
+  # Les PVC sont conservés si le StatefulSet est supprimé ou réduit : on ne perd jamais les données par accident.
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
   selector:
     matchLabels:
       app: postgres
@@ -18,6 +26,8 @@ spec:
       labels:
         app: postgres
     spec:
+      # Laisse PostgreSQL s'arrêter proprement (écriture des données en attente) avant l'arrêt forcé.
+      terminationGracePeriodSeconds: 60
       containers:
         - name: postgres
           image: postgres:16-alpine     # même image que compose.yaml et Testcontainers
@@ -67,7 +77,8 @@ spec:
     - metadata:
         name: donnees
       spec:
-        accessModes: ["ReadWriteOnce"]
+        accessModes: ["ReadWriteOnce"]   # monté en lecture/écriture par un seul nœud
+        # storageClassName absent : on utilise la classe par défaut du cluster (Minikube : "standard").
         resources:
           requests:
             storage: 1Gi
