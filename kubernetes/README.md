@@ -1,156 +1,102 @@
-# Déploiement Kubernetes (Minikube)
+# Déploiement Kubernetes — UniFlow
 
-Manifestes pour faire tourner le back-end UniFlow et sa base PostgreSQL dans un cluster Kubernetes local.
+Déploiement local de l'API Spring Boot et de PostgreSQL avec Docker Desktop Kubernetes.
 
-```
-kubernetes/
-├── namespace.yaml            Espace de noms "uniflow"
-├── configmap.yaml            Configuration non sensible
-├── secret.yaml.example       Modèle du Secret (aucune vraie valeur)
-├── create-secret.sh / .ps1   Crée le Secret à partir du fichier .env
-├── SECURITE.md               Secrets : base64 n'est pas du chiffrement
-├── app/
-│   ├── deployment.yaml       Back-end Spring Boot
-│   └── service.yaml          Service interne (ClusterIP) du back-end
-└── postgres/
-    ├── statefulset.yaml      PostgreSQL avec disque persistant
-    ├── service.yaml          Service headless "postgres"
-    └── verifier-persistance.sh   Test : les données survivent à la recréation du pod
+## 1. Prérequis
+
+- Docker Desktop démarré.
+- Kubernetes activé dans Docker Desktop.
+- kubectl installé.
+- Fichier `.env` à la racine contenant `DB_USERNAME` et `DB_PASSWORD`.
+
+## 2. Vérifier Kubernetes
+
+```powershell
+kubectl config use-context docker-desktop
+kubectl get nodes
 ```
 
-## Prérequis
+Le nœud `docker-desktop` doit être `Ready`.
 
-| Outil | Remarque |
-|---|---|
-| Docker Desktop (ou Docker Engine) | Doit être lancé. Sert de pilote à Minikube et à la construction de l'image |
-| Minikube | https://minikube.sigs.k8s.io/docs/start/ |
-| kubectl | https://kubernetes.io/docs/tasks/tools/ |
-| 4 Go de RAM et 2 CPU libres | Pour le cluster local |
+## 3. Construire l'image API
 
-Vérifier : `minikube version` et `kubectl version --client`.
-
-## Commandes
-
-Depuis la racine du dépôt.
-
-```bash
-# 1. Démarrer le cluster local
-minikube start --driver=docker --cpus=2 --memory=4096
-kubectl get nodes                     # le nœud "minikube" doit être Ready
-
-# 2. Construire l'image du back-end et la charger dans Minikube
+```powershell
 docker build -t uniflow:latest ./backend
-minikube image load uniflow:latest
+```
 
-# 3. Créer l'espace de noms
+## 4. Créer le namespace et la configuration
+
+```powershell
 kubectl apply -f kubernetes/namespace.yaml
-
-# 4. Créer le Secret à partir de .env (DB_USERNAME et DB_PASSWORD ; mot de passe différent de change_me)
-cp .env.example .env                                         # une seule fois, puis éditer .env
-sh kubernetes/create-secret.sh                               # PowerShell : .\kubernetes\create-secret.ps1
-
-# 5. ConfigMap, base de données puis application
 kubectl apply -f kubernetes/configmap.yaml
+```
+
+## 5. Créer le Secret
+
+```powershell
+.\kubernetes\create-secret.ps1
+```
+
+Le script utilise les variables `DB_USERNAME` et `DB_PASSWORD` du fichier `.env`. Ne jamais publier les mots de passe.
+
+## 6. Déployer PostgreSQL et l'API
+
+```powershell
 kubectl apply -f kubernetes/postgres/
 kubectl apply -f kubernetes/app/
-
-# 6. Vérifier
-kubectl get pods -n uniflow           # postgres-0 puis uniflow-backend : Running / 1/1
-kubectl logs -n uniflow deploy/uniflow-backend --tail=30
-
-# 7. Tester l'API depuis le poste
-kubectl port-forward -n uniflow svc/uniflow-backend 8080:8080
-curl http://localhost:8080/api/formations      # dans un autre terminal
 ```
 
-## Configuration de l'application
+## 7. Vérifier le déploiement
 
-| Variable | Source | Valeur |
-|---|---|---|
-| `DB_URL` | ConfigMap `uniflow-config` | `jdbc:postgresql://postgres:5432/uniflow` |
-| `SERVER_PORT` | ConfigMap `uniflow-config` | `8080` |
-| `POSTGRES_DB` (PostgreSQL) | ConfigMap `uniflow-config` | `uniflow` |
-| `DB_USERNAME` | Secret `uniflow-db-secret` | défini dans `.env` |
-| `DB_PASSWORD` | Secret `uniflow-db-secret` | défini dans `.env` |
-
-L'application lit ces variables dans `application.properties` (`spring.datasource.*`, `server.port`), exactement comme avec Docker Compose.
-PostgreSQL reçoit les mêmes identifiants (`POSTGRES_USER` et `POSTGRES_PASSWORD` viennent des mêmes clés du Secret).
-
-Vérifier que l'application les reçoit :
-
-```bash
-kubectl get configmap uniflow-config -n uniflow -o yaml
-kubectl get secret uniflow-db-secret -n uniflow                 # les valeurs ne s'affichent pas
-kubectl exec -n uniflow deploy/uniflow-backend -- printenv DB_URL DB_USERNAME SERVER_PORT
-kubectl logs -n uniflow deploy/uniflow-backend | grep -i -E "flyway|started"
+```powershell
+kubectl get pods -n uniflow
+kubectl get services -n uniflow
+kubectl get pvc -n uniflow
+kubectl logs -n uniflow deployment/uniflow-backend --tail=50
 ```
 
-Après modification de la ConfigMap ou du Secret : `kubectl rollout restart deployment/uniflow-backend -n uniflow`.
+## 8. Accéder à l'API depuis le poste local
 
-> **Un Secret Kubernetes n'est pas chiffré.** Il est seulement encodé en base64 et, par défaut, stocké tel quel dans etcd.
-> Ne jamais commiter de vraies valeurs. Détails et bonnes pratiques : [SECURITE.md](SECURITE.md).
+Dans un premier terminal :
 
-## Base de données et stockage persistant
-
-PostgreSQL tourne dans un **StatefulSet** (`postgres`, 1 réplique) exposé par le Service headless `postgres`.
-Le StatefulSet demande un disque de 1 Gi via `volumeClaimTemplates` : Kubernetes crée le **PersistentVolumeClaim**
-`donnees-postgres-0`, Minikube le lie à un volume (classe `standard`), et il est monté dans `/var/lib/postgresql/data`.
-
-```bash
-kubectl get statefulset,svc,pvc,pv -n uniflow        # PVC : STATUS = Bound
-kubectl describe pod postgres-0 -n uniflow           # section Volumes : donnees -> donnees-postgres-0
+```powershell
+kubectl port-forward -n uniflow service/uniflow-backend 8081:8080
 ```
 
-### Vérifier que les données survivent à la recréation du pod
+Dans un deuxième terminal :
 
-Automatique :
-
-```bash
-sh kubernetes/postgres/verifier-persistance.sh
+```powershell
+Invoke-WebRequest http://localhost:8081/actuator/health -UseBasicParsing
 ```
 
-Ou à la main :
+Résultat attendu : HTTP 200 et état `UP`.
 
-```bash
-# 1. Écrire une donnée
-kubectl exec -n uniflow postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE TABLE test_persistance (valeur text); INSERT INTO test_persistance VALUES ('"'"'bonjour'"'"');"'
+## 9. Configuration
 
-# 2. Supprimer le pod : le StatefulSet en recrée un, rattaché au même PVC
-kubectl delete pod postgres-0 -n uniflow
-kubectl wait --for=condition=ready pod/postgres-0 -n uniflow --timeout=180s
-
-# 3. La donnée est toujours là
-kubectl exec -n uniflow postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT * FROM test_persistance;"'
-kubectl exec -n uniflow postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DROP TABLE test_persistance;"'
-```
-
-### Quand les données sont-elles perdues ?
-
-| Action | Données |
+| Variable | Source |
 |---|---|
-| `kubectl delete pod postgres-0`, redémarrage, mise à jour de l'image | Conservées |
-| `kubectl delete statefulset postgres` ou réduction à 0 réplique | Conservées (le PVC est gardé) |
-| `minikube stop` puis `minikube start` | Conservées |
-| `kubectl delete pvc donnees-postgres-0 -n uniflow` | **Perdues** |
-| `kubectl delete namespace uniflow` ou `minikube delete` | **Perdues** |
+| DB_URL | ConfigMap `uniflow-config` |
+| SERVER_PORT | ConfigMap `uniflow-config` |
+| POSTGRES_DB | ConfigMap `uniflow-config` |
+| DB_USERNAME | Secret `uniflow-db-secret` |
+| DB_PASSWORD | Secret `uniflow-db-secret` |
 
-> Changer le Secret ne modifie rien sur le disque : si vous modifiez `DB_PASSWORD` après le premier démarrage,
-> PostgreSQL garde l'ancien mot de passe (il n'est lu qu'à l'initialisation d'une base vide).
-> Pour repartir de zéro : supprimer le PVC, puis le pod.
+L'API se connecte à PostgreSQL via `jdbc:postgresql://postgres:5432/uniflow`.
 
-## Arrêt et nettoyage
+## 10. Stockage persistant
 
-```bash
-kubectl delete namespace uniflow      # supprime tout, y compris les données de la base
-minikube stop                         # met le cluster en pause (les données du cluster sont conservées)
-minikube delete                       # supprime le cluster
+PostgreSQL utilise un StatefulSet et un PersistentVolumeClaim nommé `donnees-postgres-0`.
+
+```powershell
+kubectl get statefulset,services,pvc -n uniflow
 ```
 
-## Problèmes fréquents
+Attention : la suppression du PVC ou du namespace peut entraîner la perte des données.
 
-| Symptôme | Cause | Solution |
-|---|---|---|
-| `ErrImagePull` / `ImagePullBackOff` sur le back-end | L'image n'est pas dans Minikube | Refaire l'étape 2 (`minikube image load`) |
-| `CreateContainerConfigError` | Le Secret ou la ConfigMap n'existe pas encore | Appliquer les étapes 4 et 5 |
-| Back-end en `CrashLoopBackOff` | Base pas prête ou mauvais identifiants | `kubectl logs -n uniflow deploy/uniflow-backend` |
-| `postgres-0` en `Pending` | Volume non créé | `kubectl get pvc -n uniflow` ; vérifier que Minikube a sa classe de stockage `standard` |
+## 11. Nettoyage
+
+```powershell
+kubectl delete namespace uniflow
+```
+
+Cette commande supprime toutes les ressources du projet dans ce namespace, y compris les données persistantes.
