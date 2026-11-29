@@ -6,7 +6,9 @@ Manifestes pour faire tourner le back-end UniFlow et sa base PostgreSQL dans un 
 kubernetes/
 ├── namespace.yaml            Espace de noms "uniflow"
 ├── configmap.yaml            Configuration non sensible
-├── secret.yaml.example       Modèle du Secret (identifiants de la base) - à copier en secret.yaml
+├── secret.yaml.example       Modèle du Secret (aucune vraie valeur)
+├── create-secret.sh / .ps1   Crée le Secret à partir du fichier .env
+├── SECURITE.md               Secrets : base64 n'est pas du chiffrement
 ├── app/
 │   ├── deployment.yaml       Back-end Spring Boot
 │   └── service.yaml          Service interne (ClusterIP) du back-end
@@ -42,9 +44,9 @@ minikube image load uniflow:latest
 # 3. Créer l'espace de noms
 kubectl apply -f kubernetes/namespace.yaml
 
-# 4. Créer le Secret à partir du modèle (changer le mot de passe dans secret.yaml)
-cp kubernetes/secret.yaml.example kubernetes/secret.yaml     # PowerShell : Copy-Item
-kubectl apply -f kubernetes/secret.yaml
+# 4. Créer le Secret à partir de .env (DB_USERNAME et DB_PASSWORD ; mot de passe différent de change_me)
+cp .env.example .env                                         # une seule fois, puis éditer .env
+sh kubernetes/create-secret.sh                               # PowerShell : .\kubernetes\create-secret.ps1
 
 # 5. ConfigMap, base de données puis application
 kubectl apply -f kubernetes/configmap.yaml
@@ -59,6 +61,33 @@ kubectl logs -n uniflow deploy/uniflow-backend --tail=30
 kubectl port-forward -n uniflow svc/uniflow-backend 8080:8080
 curl http://localhost:8080/api/formations      # dans un autre terminal
 ```
+
+## Configuration de l'application
+
+| Variable | Source | Valeur |
+|---|---|---|
+| `DB_URL` | ConfigMap `uniflow-config` | `jdbc:postgresql://postgres:5432/uniflow` |
+| `SERVER_PORT` | ConfigMap `uniflow-config` | `8080` |
+| `POSTGRES_DB` (PostgreSQL) | ConfigMap `uniflow-config` | `uniflow` |
+| `DB_USERNAME` | Secret `uniflow-db-secret` | défini dans `.env` |
+| `DB_PASSWORD` | Secret `uniflow-db-secret` | défini dans `.env` |
+
+L'application lit ces variables dans `application.properties` (`spring.datasource.*`, `server.port`), exactement comme avec Docker Compose.
+PostgreSQL reçoit les mêmes identifiants (`POSTGRES_USER` et `POSTGRES_PASSWORD` viennent des mêmes clés du Secret).
+
+Vérifier que l'application les reçoit :
+
+```bash
+kubectl get configmap uniflow-config -n uniflow -o yaml
+kubectl get secret uniflow-db-secret -n uniflow                 # les valeurs ne s'affichent pas
+kubectl exec -n uniflow deploy/uniflow-backend -- printenv DB_URL DB_USERNAME SERVER_PORT
+kubectl logs -n uniflow deploy/uniflow-backend | grep -i -E "flyway|started"
+```
+
+Après modification de la ConfigMap ou du Secret : `kubectl rollout restart deployment/uniflow-backend -n uniflow`.
+
+> **Un Secret Kubernetes n'est pas chiffré.** Il est seulement encodé en base64 et, par défaut, stocké tel quel dans etcd.
+> Ne jamais commiter de vraies valeurs. Détails et bonnes pratiques : [SECURITE.md](SECURITE.md).
 
 ## Arrêt et nettoyage
 
