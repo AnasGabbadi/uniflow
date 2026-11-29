@@ -1,0 +1,17 @@
+# Expose le back-end à l'intérieur du cluster (le front Angular/Nginx l'appellera sous /api).
+# Accès depuis le poste : kubectl port-forward (voir README).
+apiVersion: v1
+kind: Service
+metadata:
+  name: uniflow-backend
+  namespace: uniflow
+  labels:
+    app: uniflow-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: uniflow-backend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

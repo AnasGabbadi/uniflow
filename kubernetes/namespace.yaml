@@ -1,0 +1,5 @@
+# Espace de noms dédié à UniFlow : isole nos ressources du reste du cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: uniflow
