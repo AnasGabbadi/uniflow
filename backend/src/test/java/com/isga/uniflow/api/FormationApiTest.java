@@ -1,7 +1,6 @@
 package com.isga.uniflow.api;
 
 import com.jayway.jsonpath.JsonPath;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,9 +22,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Tests d'API de bout en bout de /api/formations (contrat : docs/api-contract.md, §4).
  *
- * Tous les cas d'erreur des formations sont désactivés (écart E1) : FormationExceptionHandler
- * répond hors du format Problem Details du contrat (§6). Ils sont écrits d'après le contrat :
- * le correctif n'aura qu'à retirer le {@code @Disabled}.
+ * Les erreurs des formations suivent le format Problem Details du contrat (§6), servi par
+ * GestionnaireErreurs (écart E1 corrigé). La suppression d'une formation supprime aussi ses
+ * inscriptions (écart E3 corrigé).
  */
 @DisplayName("API Formations (/api/formations)")
 class FormationApiTest extends ApiTestSupport {
@@ -90,7 +89,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.statut").value(statut));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @ParameterizedTest(name = "[{index}] champ {0} invalide")
     @CsvSource(delimiter = '|', textBlock = """
             intitule    | {"intitule":"","duree":20,"capaciteMax":10,"dateDebut":"2027-03-01","dateFin":"2027-03-15"}
@@ -108,7 +106,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(erreursSurLesChamps(champ));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("POST : 400 VALIDATION (champ periodeValide) si la date de fin précède la date de début")
     void creerAvecDateDeFinAvantDateDeDebutRenvoie400() throws Exception {
@@ -121,7 +118,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(erreursSurLesChamps("periodeValide"));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @ParameterizedTest(name = "[{index}] {0} absente")
     @CsvSource(delimiter = '|', textBlock = """
             dateDebut | {"intitule":"%s","duree":20,"capaciteMax":10,"dateFin":"2027-03-15"}
@@ -134,7 +130,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(erreursSurLesChamps(champ));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @ParameterizedTest(name = "[{index}] {0}")
     @CsvSource(delimiter = '|', textBlock = """
             JSON mal formé          | {"intitule": "Test",
@@ -146,7 +141,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(problemDetails(400, "REQUETE_INVALIDE", URL));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("POST : 409 INTITULE_DEJA_UTILISE si l'intitulé existe déjà")
     void creerAvecUnIntituleDejaUtiliseRenvoie409() throws Exception {
@@ -206,7 +200,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.placesRestantes").value(3));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("GET détail : 404 RESSOURCE_INTROUVABLE si l'identifiant est inconnu")
     void trouverParIdInconnuRenvoie404() throws Exception {
@@ -214,7 +207,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(problemDetails(404, "RESSOURCE_INTROUVABLE", URL + "/" + ID_INCONNU));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("GET détail : 400 REQUETE_INVALIDE si l'identifiant n'est pas un nombre")
     void trouverParIdNonNumeriqueRenvoie400() throws Exception {
@@ -275,7 +267,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.placesRestantes").value(0));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("PUT : 400 VALIDATION si les données sont invalides")
     void modifierAvecDesDonneesInvalidesRenvoie400() throws Exception {
@@ -289,7 +280,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(erreursSurLesChamps("intitule", "duree"));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("PUT : 404 RESSOURCE_INTROUVABLE si l'identifiant est inconnu")
     void modifierUneFormationInconnueRenvoie404() throws Exception {
@@ -297,7 +287,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(problemDetails(404, "RESSOURCE_INTROUVABLE", URL + "/" + ID_INCONNU));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("PUT : 409 INTITULE_DEJA_UTILISE si l'intitulé appartient à une autre formation")
     void modifierAvecLIntituleDUneAutreFormationRenvoie409() throws Exception {
@@ -309,7 +298,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(problemDetails(409, "INTITULE_DEJA_UTILISE", URL + "/" + id));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("PUT : 409 CAPACITE_INSUFFISANTE si la capacité passe sous les inscriptions actives")
     void modifierAvecUneCapaciteTropFaibleRenvoie409() throws Exception {
@@ -337,7 +325,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(status().isNotFound());
     }
 
-    @Disabled("Écart E3 au contrat : DELETE d'une formation avec inscriptions renvoie 409 au lieu de 204 avec cascade — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("DELETE : 204 et suppression en cascade des inscriptions de la formation")
     void supprimerUneFormationAvecInscriptionsLesSupprimeEnCascade() throws Exception {
@@ -357,7 +344,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(problemDetails(404, "RESSOURCE_INTROUVABLE", "/api/inscriptions/" + annulee));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("DELETE : 404 RESSOURCE_INTROUVABLE si l'identifiant est inconnu")
     void supprimerUneFormationInconnueRenvoie404() throws Exception {
@@ -365,7 +351,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(problemDetails(404, "RESSOURCE_INTROUVABLE", URL + "/" + ID_INCONNU));
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("DELETE : 400 REQUETE_INVALIDE si l'identifiant n'est pas un nombre")
     void supprimerAvecUnIdentifiantNonNumeriqueRenvoie400() throws Exception {
@@ -405,7 +390,6 @@ class FormationApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
-    @Disabled("Écart E1 au contrat : erreurs des formations hors format Problem Details (pas de code ni d'instance) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("GET étudiants : 404 RESSOURCE_INTROUVABLE si la formation est inconnue")
     void trouverEtudiantsDUneFormationInconnueRenvoie404() throws Exception {
