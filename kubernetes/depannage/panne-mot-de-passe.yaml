@@ -1,0 +1,52 @@
+# PANNE SIMULÉE n°2 : mauvais mot de passe de base de données (CrashLoopBackOff).
+# L'image existe et démarre, mais PostgreSQL refuse la connexion : Spring Boot s'arrête (code de sortie 1),
+# Kubernetes le relance en boucle. Le mot de passe ci-dessous est volontairement faux (valeur fictive).
+# Déploiement séparé et étiquette différente : le vrai back-end (uniflow-backend) n'est pas touché.
+# Nettoyage : kubectl delete -f kubernetes/depannage/panne-mot-de-passe.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: panne-mot-de-passe
+  namespace: uniflow
+  labels:
+    app: panne-mot-de-passe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: panne-mot-de-passe
+  template:
+    metadata:
+      labels:
+        app: panne-mot-de-passe
+    spec:
+      containers:
+        - name: uniflow-backend
+          image: uniflow:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: uniflow-config
+                  key: DB_URL
+            - name: SERVER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: uniflow-config
+                  key: SERVER_PORT
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: uniflow-db-secret
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              value: "mauvais_mot_de_passe"   # <-- la panne : valeur fictive, différente de celle du Secret
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
