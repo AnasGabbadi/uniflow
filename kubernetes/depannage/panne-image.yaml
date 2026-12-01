@@ -1,0 +1,27 @@
+# PANNE SIMULÉE n°1 : image introuvable (ErrImagePull -> ImagePullBackOff).
+# Le tag "uniflow:v999" n'existe ni dans Minikube ni sur un registre.
+# Déploiement séparé et étiquette différente : le vrai back-end (uniflow-backend) n'est pas touché.
+# Ne JAMAIS appliquer en dehors d'un exercice. Nettoyage : kubectl delete -f kubernetes/depannage/panne-image.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: panne-image
+  namespace: uniflow
+  labels:
+    app: panne-image
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: panne-image
+  template:
+    metadata:
+      labels:
+        app: panne-image
+    spec:
+      containers:
+        - name: uniflow-backend
+          image: uniflow:v999          # <-- la panne : ce tag n'existe pas
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
