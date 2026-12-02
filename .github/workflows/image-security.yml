@@ -24,8 +24,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build backend image
-        run: docker build -t uniflow-backend:ci ./backend
+      - name: Build backend image (with retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Backend build attempt $attempt/3"
+
+            if docker build -t uniflow-backend:ci ./backend; then
+              echo "Backend image built successfully."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed. Retrying in ${delay} seconds..."
+              sleep "$delay"
+            fi
+          done
+
+          echo "Backend image build failed after 3 attempts."
+          exit 1
 
       - name: Scan backend image and generate JSON report
         uses: aquasecurity/trivy-action@v0.36.0
@@ -63,8 +81,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build frontend image
-        run: docker build -t uniflow-frontend:ci ./frontend
+      - name: Build frontend image (with retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Frontend build attempt $attempt/3"
+
+            if docker build -t uniflow-frontend:ci ./frontend; then
+              echo "Frontend image built successfully."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed. Retrying in ${delay} seconds..."
+              sleep "$delay"
+            fi
+          done
+
+          echo "Frontend image build failed after 3 attempts."
+          exit 1
 
       - name: Scan frontend image and generate JSON report
         uses: aquasecurity/trivy-action@v0.36.0
