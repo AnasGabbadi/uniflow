@@ -1,0 +1,95 @@
+
+name: Image Security Scan
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-scan:
+    name: Scan Backend Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: docker build -t uniflow-backend:ci ./backend
+
+      - name: Scan backend image and generate JSON report
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: uniflow-backend:ci
+          format: json
+          output: trivy-backend-report.json
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+          vuln-type: os,library
+
+      - name: Block critical vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: uniflow-backend:ci
+          format: table
+          severity: CRITICAL
+          exit-code: '1'
+          vuln-type: os,library
+
+      - name: Upload backend scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-backend-report
+          path: trivy-backend-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  frontend-scan:
+    name: Scan Frontend Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build frontend image
+        run: docker build -t uniflow-frontend:ci ./frontend
+
+      - name: Scan frontend image and generate JSON report
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: uniflow-frontend:ci
+          format: json
+          output: trivy-frontend-report.json
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+          vuln-type: os,library
+
+      - name: Block critical vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: uniflow-frontend:ci
+          format: table
+          severity: CRITICAL
+          exit-code: '1'
+          vuln-type: os,library
+
+      - name: Upload frontend scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-frontend-report
+          path: trivy-frontend-report.json
+          if-no-files-found: warn
+          retention-days: 30
