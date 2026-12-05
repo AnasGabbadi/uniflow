@@ -1,12 +1,30 @@
+# Configuration Nginx du front UniFlow (modèle : ${API_UPSTREAM} est remplacé au démarrage).
 server {
-    listen 80;
+    listen 8080;
     server_name _;
+    server_tokens off;
 
     root /usr/share/nginx/html;
     index index.html;
 
-    # Appels API : relayés vers le back-end (pas de CORS côté navigateur)
-    location /api/ {
+    include /etc/nginx/snippets/security-headers.conf;
+
+    # Compression des fichiers texte
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    # Route de santé pour les probes Kubernetes : ne dépend ni de l'API ni des fichiers.
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    # Appels API : relayés vers le back-end (pas de CORS côté navigateur).
+    # "^~" : ce préfixe passe avant la regex des assets (ex. /api/... se terminant par .png).
+    location ^~ /api/ {
         proxy_pass ${API_UPSTREAM};
         proxy_set_header Host              $host;
         proxy_set_header X-Real-IP         $remote_addr;
@@ -14,15 +32,32 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Routes Angular : toute URL inconnue renvoie index.html
+    # index.html n'est jamais mis en cache sans revalidation : après un rolling update
+    # ou un rollback, le navigateur charge tout de suite les nouveaux fichiers versionnés.
+    location = /index.html {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Routes Angular : toute URL inconnue renvoie index.html (même règle de cache).
     location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
         try_files $uri $uri/ /index.html;
     }
 
-    # Fichiers versionnés par Angular : cache long
-    location ~* \.(js|css|woff2?|png|jpg|svg|ico)$ {
-        expires 30d;
-        add_header Cache-Control "public, immutable";
+    # Favicon : nom sans empreinte, donc cache court (1 jour).
+    location = /favicon.ico {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=86400" always;
+        access_log off;
+        try_files $uri =404;
+    }
+
+    # Fichiers versionnés par Angular (nom avec empreinte) : cache long et immuable.
+    location ~* \.(?:js|css|woff2?|ttf|png|jpe?g|gif|svg|webp|avif)$ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
         try_files $uri =404;
     }
 }

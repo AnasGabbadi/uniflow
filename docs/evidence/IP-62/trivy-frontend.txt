@@ -1,0 +1,40 @@
+# IP-62 : scan Trivy de l'image du front, avec les options de la CI (.github/workflows/image-security.yml)
+# Trivy 0.70.0 (aquasec/trivy:0.70.0), image uniflow-frontend:latest construite depuis ./frontend
+#
+# Avant (nginx-unprivileged:1.28-alpine, alpine 3.23.3) :
+#   CRITICAL : 9   (nginx 1.28.2-r1 x6, libcrypto3, libssl3, brotli-libs)
+#   CRITICAL + HIGH : 105 (HIGH 96, CRITICAL 9)
+# Étape intermédiaire (nginx-unprivileged:1.30.6-alpine3.24 + apk upgrade) : 4 CRITICAL + 2 HIGH, toutes dans nginx 1.30.6-r1
+# Après (+ nginx 1.30.8-r1 depuis le dépôt nginx.org) : voir ci-dessous
+
+## Étape « Block critical vulnerabilities » de la CI
+$ trivy image --format table --severity CRITICAL --exit-code 1 --vuln-type os,library uniflow-frontend:latest
+
+Report Summary
+
+┌─────────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                 Target                  │  Type  │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ uniflow-frontend:latest (alpine 3.24.2) │ alpine │        0        │    -    │
+└─────────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+exit code: 0
+
+## Étape « Scan frontend image and generate JSON report » de la CI (affichée en table)
+$ trivy image --format table --severity CRITICAL,HIGH --exit-code 0 --vuln-type os,library uniflow-frontend:latest
+
+Report Summary
+
+┌─────────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                 Target                  │  Type  │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ uniflow-frontend:latest (alpine 3.24.2) │ alpine │        0        │    -    │
+└─────────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+exit code: 0

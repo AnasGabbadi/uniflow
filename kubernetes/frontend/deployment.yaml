@@ -1,0 +1,81 @@
+# Front-end Angular servi par Nginx sans root (image nginx-unprivileged, utilisateur 101, port 8080).
+# Nginx relaie /api vers ${API_UPSTREAM} (ConfigMap uniflow-config) : http://uniflow-backend:8080.
+#
+# Ordre d'application : le Service uniflow-backend doit exister AVANT ce Deployment.
+# Nginx résout le nom de l'upstream au démarrage ; s'il est inconnu, Nginx s'arrête
+# ("host not found in upstream") et le pod part en CrashLoopBackOff.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: uniflow-frontend
+  namespace: uniflow
+  labels:
+    app: uniflow-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: uniflow-frontend
+  template:
+    metadata:
+      labels:
+        app: uniflow-frontend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: uniflow-frontend
+          # Image construite en local puis chargée dans Minikube (voir README) : jamais téléchargée.
+          image: uniflow-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Non sensible : ConfigMap commune
+            - name: API_UPSTREAM
+              valueFrom:
+                configMapKeyRef:
+                  name: uniflow-config
+                  key: API_UPSTREAM
+          # /healthz est servi par Nginx lui-même : il ne dépend pas de l'API.
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # Système de fichiers en lecture seule : seuls ces deux dossiers sont modifiables.
+          # - /tmp : PID et fichiers temporaires de Nginx (proxy, corps des requêtes) ;
+          # - /etc/nginx/conf.d : default.conf, généré au démarrage depuis le modèle (envsubst).
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: nginx-conf
+          emptyDir: {}

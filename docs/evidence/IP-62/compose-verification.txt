@@ -1,0 +1,114 @@
+# IP-62 - Vérification avec Docker Compose (front servi par nginx-unprivileged 1.30.6-alpine3.24, Nginx mis à jour en 1.30.8)
+# 2026-12-05 12:53 UTC
+
+$ curl -i http://localhost:4200/healthz
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sat, 05 Dec 2026 12:53:11 GMT
+Content-Type: text/plain
+Content-Length: 2
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+
+ok
+
+$ curl -sI http://localhost:4200/
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sat, 05 Dec 2026 12:53:11 GMT
+Content-Type: text/html
+Content-Length: 1788
+Last-Modified: Sat, 05 Dec 2026 12:52:29 GMT
+Connection: keep-alive
+Vary: Accept-Encoding
+ETag: "6b14090d-6fc"
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Cache-Control: no-cache
+Accept-Ranges: bytes
+
+$ curl -sI http://localhost:4200/students
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sat, 05 Dec 2026 12:53:12 GMT
+Content-Type: text/html
+Content-Length: 1788
+Last-Modified: Sat, 05 Dec 2026 12:52:29 GMT
+Connection: keep-alive
+Vary: Accept-Encoding
+ETag: "6b14090d-6fc"
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Cache-Control: no-cache
+Accept-Ranges: bytes
+
+$ curl -sI http://localhost:4200/main-XK7NKVOW.js   (asset versionné)
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sat, 05 Dec 2026 12:53:12 GMT
+Content-Type: application/javascript
+Content-Length: 390876
+Last-Modified: Sat, 05 Dec 2026 12:52:29 GMT
+Connection: keep-alive
+Vary: Accept-Encoding
+ETag: "6b14090d-5f6dc"
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Cache-Control: public, max-age=31536000, immutable
+Accept-Ranges: bytes
+
+$ curl -sI http://localhost:4200/favicon.ico
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sat, 05 Dec 2026 12:53:12 GMT
+Content-Type: image/x-icon
+Content-Length: 15086
+Last-Modified: Sun, 15 Nov 2026 20:16:23 GMT
+Connection: keep-alive
+ETag: "6afa1317-3aee"
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Cache-Control: public, max-age=86400
+Accept-Ranges: bytes
+
+$ curl -i http://localhost:4200/api/etudiants   (corps tronqué à 120 caractères)
+HTTP/1.1 200 
+Server: nginx
+Date: Sat, 05 Dec 2026 12:53:12 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Vary: Accept-Encoding
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+
+[{"id":3,"nom":"Alaoui","prenom":"Rania","email":"rania.alaoui@mail.com","telephone":"0600000003","adresse":"Fès","date
+
+
+$ curl -s -o /dev/null -w "%{http_code} %{content_type}" http://localhost:4200/api/formations
+200 application/json
+
+# ^~ /api/ passe avant la regex des assets : /api/inexistant.png est relayé à Spring (404 JSON), pas servi par Nginx
+$ curl -s -o /dev/null -w "%{http_code} %{content_type}" http://localhost:4200/api/inexistant.png
+404 application/problem+json
+
+# Asset versionné absent : 404 (pas de repli vers index.html)
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:4200/absent-ABC123.js
+404
+$ docker compose exec frontend id
+uid=101(nginx) gid=101(nginx) groups=101(nginx),101(nginx)
+
+$ docker compose exec frontend nginx -v
+nginx version: nginx/1.30.8
+
+$ docker compose logs frontend | grep -E "envsubst|nginx/|error|emerg|warn"   (démarrage)
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+20-envsubst-on-templates.sh: Running envsubst on /etc/nginx/templates/default.conf.template to /etc/nginx/conf.d/default.conf
+2026/12/05 12:52:49 [notice] 1#1: nginx/1.30.8

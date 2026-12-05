@@ -1,6 +1,6 @@
 # Déploiement Kubernetes (Minikube)
 
-Manifestes pour faire tourner le back-end UniFlow et sa base PostgreSQL dans un cluster Kubernetes local.
+Manifestes pour faire tourner UniFlow (front-end Angular/Nginx, back-end Spring Boot et base PostgreSQL) dans un cluster Kubernetes local.
 
 ```
 kubernetes/
@@ -14,6 +14,9 @@ kubernetes/
 ├── app/
 │   ├── deployment.yaml       Back-end Spring Boot
 │   └── service.yaml          Service interne (ClusterIP) du back-end
+├── frontend/
+│   ├── deployment.yaml       Front-end Angular servi par Nginx sans root (port 8080)
+│   └── service.yaml          Service NodePort du front (port 80 -> 8080)
 └── postgres/
     ├── statefulset.yaml      PostgreSQL avec disque persistant
     ├── service.yaml          Service headless "postgres"
@@ -71,6 +74,12 @@ kubectl logs -n uniflow deploy/uniflow-backend --tail=30
 # 7. Tester l'API depuis le poste
 kubectl port-forward -n uniflow svc/uniflow-backend 8080:8080
 curl http://localhost:8080/api/formations      # dans un autre terminal
+
+# 8. Front-end, toujours en dernier : il a besoin du Service uniflow-backend (voir « Front-end » ci-dessous)
+docker build -t uniflow-frontend:latest ./frontend
+minikube image load uniflow-frontend:latest
+kubectl apply -f kubernetes/frontend/
+kubectl rollout status deployment/uniflow-frontend -n uniflow --timeout=120s
 ```
 
 ## Configuration de l'application
@@ -82,6 +91,7 @@ curl http://localhost:8080/api/formations      # dans un autre terminal
 | `POSTGRES_DB` (PostgreSQL) | ConfigMap `uniflow-config` | `uniflow` |
 | `DB_USERNAME` | Secret `uniflow-db-secret` | défini dans `.env` |
 | `DB_PASSWORD` | Secret `uniflow-db-secret` | défini dans `.env` |
+| `API_UPSTREAM` (front-end) | ConfigMap `uniflow-config` | `http://uniflow-backend:8080` |
 
 L'application lit ces variables dans `application.properties` (`spring.datasource.*`, `server.port`), exactement comme avec Docker Compose.
 PostgreSQL reçoit les mêmes identifiants (`POSTGRES_USER` et `POSTGRES_PASSWORD` viennent des mêmes clés du Secret).
@@ -99,6 +109,56 @@ Après modification de la ConfigMap ou du Secret : `kubectl rollout restart depl
 
 > **Un Secret Kubernetes n'est pas chiffré.** Il est seulement encodé en base64 et, par défaut, stocké tel quel dans etcd.
 > Ne jamais commiter de vraies valeurs. Détails et bonnes pratiques : [SECURITE.md](SECURITE.md).
+
+## Front-end
+
+Le front Angular est servi par Nginx dans l'image `uniflow-frontend:latest`, basée sur `nginxinc/nginx-unprivileged`
+(utilisateur `nginx`, uid 101, port 8080). Le navigateur appelle `/api/...` en relatif ; Nginx relaie ces appels
+vers `API_UPSTREAM`, c'est-à-dire le Service `uniflow-backend` à l'intérieur du cluster.
+
+**Ordre d'application :** le Service `uniflow-backend` doit exister avant le front. Nginx résout le nom
+`uniflow-backend` au démarrage : s'il est inconnu, il s'arrête (`host not found in upstream`) et le pod redémarre en boucle.
+
+```bash
+# Construire l'image et la charger dans Minikube
+docker build -t uniflow-frontend:latest ./frontend
+minikube image load uniflow-frontend:latest
+
+# Appliquer (après la ConfigMap et kubernetes/app/)
+kubectl apply -f kubernetes/frontend/
+kubectl rollout status deployment/uniflow-frontend -n uniflow --timeout=120s
+kubectl get pods -n uniflow -l app=uniflow-frontend      # READY 1/1
+
+# Après une reconstruction de l'image (même tag latest) : recharger, puis redémarrer le pod
+minikube image load uniflow-frontend:latest
+kubectl rollout restart deployment/uniflow-frontend -n uniflow
+```
+
+**Accès depuis le poste.** Le Service est de type `NodePort` (port 80 vers le port 8080 du conteneur).
+
+```bash
+minikube service uniflow-frontend -n uniflow --url      # affiche une URL http://127.0.0.1:<port>
+```
+
+Avec le pilote Docker sous Windows, cette commande ouvre un tunnel et garde le terminal occupé : laisser ce terminal
+ouvert, ou utiliser plutôt :
+
+```bash
+kubectl port-forward -n uniflow svc/uniflow-frontend 8081:80      # puis http://localhost:8081
+```
+
+**Vérifier.**
+
+```bash
+curl -i  http://localhost:8081/healthz          # 200, "ok" (route de santé utilisée par les probes)
+curl -sI http://localhost:8081/                 # 200, en-têtes de sécurité, Cache-Control: no-cache
+curl -i  http://localhost:8081/api/formations   # 200 : le front joint l'API dans le cluster
+kubectl exec -n uniflow deploy/uniflow-frontend -- id      # uid=101(nginx), jamais 0
+```
+
+Sécurité du pod : `runAsNonRoot`, profil seccomp `RuntimeDefault`, aucune capacité Linux, pas d'élévation de privilèges
+et système de fichiers en lecture seule. Seuls `/tmp` et `/etc/nginx/conf.d` (où le `default.conf` est généré au démarrage)
+sont des volumes `emptyDir` modifiables.
 
 ## Base de données et stockage persistant
 
@@ -172,4 +232,7 @@ Guide complet avec pannes simulées : [DEPANNAGE.md](DEPANNAGE.md).
 | Back-end en `CrashLoopBackOff` | Base pas prête ou mauvais identifiants | `kubectl logs -n uniflow deploy/uniflow-backend` |
 | `kubectl` : `dial tcp [::1]:8080 ... refused` | Aucun cluster actif (Minikube arrêté) | `minikube start`, puis `kubectl config current-context` doit afficher `minikube` |
 | `sh : The term 'sh' is not recognized` | PowerShell n'a pas `sh` | Utiliser les scripts `.ps1`, ou Git Bash |
+| Front en `CrashLoopBackOff`, logs : `host not found in upstream` | Le Service `uniflow-backend` n'existe pas encore, ou `API_UPSTREAM` est absente de la ConfigMap | Appliquer `kubernetes/configmap.yaml` et `kubernetes/app/`, puis `kubectl rollout restart deployment/uniflow-frontend -n uniflow` |
+| Front `Running` mais `0/1` (readiness en échec) | Pas de configuration Nginx générée | `kubectl logs -n uniflow deploy/uniflow-frontend` : chercher `envsubst` ou `not writable` |
+| Le front sert une ancienne version | Image `latest` reconstruite mais pas rechargée | `minikube image load uniflow-frontend:latest` puis `kubectl rollout restart deployment/uniflow-frontend -n uniflow` |
 | `postgres-0` en `Pending` | Volume non créé | `kubectl get pvc -n uniflow` ; vérifier que Minikube a sa classe de stockage `standard` |
