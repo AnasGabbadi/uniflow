@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { TrainingForm } from './training-form';
@@ -271,5 +271,56 @@ describe('TrainingForm', () => {
       expect(requete.request.body.statut).toBe('FERMEE');
       requete.flush({ ...requete.request.body, id: 8, placesRestantes: 25 });
     });
+  });
+});
+
+describe('TrainingForm — identifiant de l’URL (IP-84)', () => {
+  function creer(id: string): {
+    fixture: ComponentFixture<TrainingForm>;
+    http: HttpTestingController;
+  } {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter(ROUTES),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id }) } },
+        },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(TrainingForm);
+    fixture.detectChanges();
+    return { fixture, http };
+  }
+
+  it.each(['abc', '0', '-1', '1.5'])(
+    '« %s » : « Training not found », sans GET ni PUT même si on enregistre',
+    (id) => {
+      const { fixture, http } = creer(id);
+      const composant = fixture.componentInstance;
+      const vide = (fixture.nativeElement as HTMLElement).querySelector('.empty-state');
+
+      expect(composant.introuvable()).toBe(true);
+      expect(composant.id).toBeNull();
+      expect(vide?.textContent).toContain('Training not found');
+      expect(vide?.querySelector('a')?.getAttribute('href')).toBe('/trainings');
+      expect((fixture.nativeElement as HTMLElement).querySelector('form')).toBeNull();
+
+      remplir(composant);
+      composant.enregistrer();
+
+      http.expectNone(() => true);
+      http.verify();
+    },
+  );
+
+  it('« 3 » : charge la formation (GET /api/formations/3)', () => {
+    const { http } = creer('3');
+
+    expect(http.expectOne('/api/formations/3').request.method).toBe('GET');
+    http.verify();
   });
 });

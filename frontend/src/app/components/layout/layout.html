@@ -3,17 +3,17 @@
 }
 
 <header class="header">
-  <div class="logo">
-    <h2>UniFlow</h2>
-    <span>Management System</span>
-  </div>
+  <a class="logo" routerLink="/students">
+    <span class="logo-title">UniFlow</span>
+    <span class="logo-subtitle">Management System</span>
+  </a>
 
-  <nav class="navigation">
-    <a routerLink="/students" routerLinkActive="active"> Students </a>
-
-    <a routerLink="/trainings" routerLinkActive="active"> Trainings </a>
-
-    <a routerLink="/enrollments" routerLinkActive="active"> Enrollments </a>
+  <nav class="navigation" aria-label="Main navigation">
+    <a routerLink="/students" routerLinkActive="active" ariaCurrentWhenActive="page">Students</a>
+    <a routerLink="/trainings" routerLinkActive="active" ariaCurrentWhenActive="page">Trainings</a>
+    <a routerLink="/enrollments" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >Enrollments</a
+    >
   </nav>
 </header>
 

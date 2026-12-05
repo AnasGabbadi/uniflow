@@ -1,3 +1,11 @@
+// Styles globaux UniFlow : variables de design, base, puis éléments partagés.
+@use './styles/tokens';
+@use './styles/buttons';
+@use './styles/page';
+@use './styles/table';
+@use './styles/badges';
+@use './styles/forms';
+
 * {
   box-sizing: border-box;
 }
@@ -6,11 +14,20 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-family);
 }
 
 body {
-  background: #f5f7fb;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+a {
+  color: var(--color-primary-soft);
+
+  &:hover {
+    color: var(--color-primary);
+  }
 }
 
 button,

@@ -1,15 +1,16 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
+export type VarianteBouton = 'primary' | 'secondary' | 'danger' | 'link';
+
+/** Bouton commun : applique les classes globales .btn et .btn-<variante> (styles/_buttons.scss). */
 @Component({
   selector: 'app-ui-button',
-  standalone: true,
   templateUrl: './ui-button.html',
-  styleUrl: './ui-button.scss',
 })
 export class UiButton {
-  @Input() label = 'Submit';
-  @Input() variant = 'primary';
-  @Input() disabled = false;
+  readonly label = input('Submit');
+  readonly variant = input<VarianteBouton>('primary');
+  readonly disabled = input(false);
 
-  @Output() clicked = new EventEmitter<void>();
+  readonly clicked = output<void>();
 }

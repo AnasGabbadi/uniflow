@@ -52,4 +52,17 @@ describe('UiFormField', () => {
     expect(etoile?.textContent).toContain('*');
     expect(etoile?.getAttribute('aria-hidden')).toBe('true');
   });
+
+  it("affiche le message d'erreur avec l'id <controlId>-error, et rien sans erreur", () => {
+    fixture.componentRef.setInput('controlId', 'email');
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.field-error')).toBeNull();
+
+    fixture.componentRef.setInput('error', 'This field is required.');
+    fixture.detectChanges();
+    const erreur = element.querySelector('.field-error');
+    expect(erreur?.id).toBe('email-error');
+    expect(erreur?.textContent).toContain('This field is required.');
+  });
 });

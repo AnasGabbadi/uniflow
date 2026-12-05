@@ -5,7 +5,6 @@ import { LoadingService } from '../../services/loading.service';
 
 @Component({
   selector: 'app-layout',
-  standalone: true,
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',

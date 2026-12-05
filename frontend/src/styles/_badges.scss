@@ -1,0 +1,33 @@
+// Badge de statut : une variante par statut de formation et d'inscription.
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+
+  &[data-status='OUVERTE'],
+  &[data-status='VALIDEE'] {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+  }
+
+  &[data-status='FERMEE'],
+  &[data-status='EN_ATTENTE'] {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+  }
+
+  &[data-status='ANNULEE'] {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+  }
+
+  &[data-status='ARCHIVEE'] {
+    background: var(--color-neutral);
+    color: var(--color-text-muted);
+  }
+}
