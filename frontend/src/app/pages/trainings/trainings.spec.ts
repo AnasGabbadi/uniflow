@@ -91,7 +91,7 @@ describe('Trainings', () => {
     fixture.detectChanges();
 
     const boutons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-      'button.link-danger',
+      'tbody button.btn-danger',
     );
     expect(composant.suppressionEnCours()).toBe(true);
     expect([...boutons].every((b) => b.disabled)).toBe(true);

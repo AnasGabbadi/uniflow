@@ -11,10 +11,8 @@ import { EtudiantService } from '../../services/etudiant.service';
 
 @Component({
   selector: 'app-student-detail',
-  standalone: true,
   imports: [RouterLink, DatePipe, UiAlert, UiLoading],
   templateUrl: './student-detail.html',
-  styleUrl: './student-detail.scss',
 })
 export class StudentDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);

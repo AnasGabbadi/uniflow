@@ -2,12 +2,10 @@
   <header class="page-header">
     <div>
       <h1>Enrollments Management</h1>
-      <p>Manage student enrollments and track their status.</p>
+      <p class="subtitle">Manage student enrollments and track their status.</p>
     </div>
 
-    <button type="button" class="primary-button" (click)="afficherFormulaire()">
-      + New enrollment
-    </button>
+    <app-ui-button label="New enrollment" (clicked)="afficherFormulaire()"></app-ui-button>
   </header>
 
   @if (succes(); as message) {
@@ -23,75 +21,77 @@
   }
 
   @if (formulaireVisible()) {
-    <section class="form-card">
-      <h2>New enrollment</h2>
+    <section class="card" aria-labelledby="new-enrollment-title">
+      <h2 id="new-enrollment-title" class="section-title">New enrollment</h2>
 
       <form #enrollmentForm="ngForm" (ngSubmit)="creer()">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="student">Student *</label>
-
+        <div class="form-row">
+          <app-ui-form-field label="Student" controlId="student" [required]="true">
             <select
               id="student"
               name="student"
               [(ngModel)]="nouvelleInscription.etudiantId"
               required
+              aria-required="true"
             >
               <option [ngValue]="0" disabled>Select a student</option>
-
               @for (etudiant of etudiants(); track etudiant.id) {
                 <option [ngValue]="etudiant.id">
                   {{ etudiant.prenom }} {{ etudiant.nom }} ({{ etudiant.email }})
                 </option>
               }
             </select>
-          </div>
+          </app-ui-form-field>
 
-          <div class="form-group">
-            <label for="training">Training *</label>
-
+          <app-ui-form-field label="Training" controlId="training" [required]="true">
             <select
               id="training"
               name="training"
               [(ngModel)]="nouvelleInscription.formationId"
               required
+              aria-required="true"
             >
               <option [ngValue]="0" disabled>Select a training</option>
-
               @for (formation of formations(); track formation.id) {
                 <option [ngValue]="formation.id">
                   {{ formation.intitule }} — {{ formation.placesRestantes }} seats left
                 </option>
               }
             </select>
-          </div>
+          </app-ui-form-field>
         </div>
 
         <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="annulerFormulaire()">
+            Cancel
+          </button>
           <button
             type="submit"
-            class="primary-button"
+            class="btn btn-primary"
             [disabled]="enrollmentForm.invalid || saving()"
           >
-            {{ saving() ? 'Saving...' : 'Create enrollment' }}
-          </button>
-
-          <button type="button" class="secondary-button" (click)="annulerFormulaire()">
-            Cancel
+            {{ saving() ? 'Saving…' : 'Save' }}
           </button>
         </div>
       </form>
     </section>
   }
 
-  <section class="list-section">
-    <h2>Enrollment list</h2>
+  <section aria-labelledby="enrollment-list-title">
+    <h2 id="enrollment-list-title" class="section-title">Enrollment list</h2>
 
     @if (chargement()) {
       <app-ui-loading label="Loading enrollments…"></app-ui-loading>
-    } @else if (!chargementEchoue()) {
-      <div class="table-container">
-        <table class="table">
+    } @else if (chargementEchoue()) {
+      <!-- Échec du chargement : seule l'alerte (avec Retry) est affichée. -->
+    } @else if (inscriptions().length === 0) {
+      <div class="empty-state">
+        <h2>No enrollments found</h2>
+        <p>Create the first enrollment.</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
           <thead>
             <tr>
               <th scope="col">ID</th>
@@ -108,43 +108,30 @@
             @for (inscription of inscriptions(); track inscription.id) {
               <tr>
                 <td>#{{ inscription.id }}</td>
-
-                <td>
-                  {{ inscription.etudiant.prenom }}
-                  {{ inscription.etudiant.nom }}
-                </td>
-
+                <td>{{ inscription.etudiant.prenom }} {{ inscription.etudiant.nom }}</td>
                 <td>{{ inscription.etudiant.email }}</td>
-
                 <td>{{ inscription.formation.intitule }}</td>
-
                 <td>{{ inscription.dateInscription | date: 'dd/MM/yyyy' }}</td>
-
                 <td>
                   <span class="badge" [attr.data-status]="inscription.statut">
                     {{ libellesStatut[inscription.statut] }}
                   </span>
                 </td>
-
                 <td>
                   @if (inscription.statut !== 'ANNULEE') {
-                    <button
-                      type="button"
-                      class="link-danger"
-                      [disabled]="annulationEnCours()"
-                      (click)="demanderAnnulation(inscription)"
-                    >
-                      Cancel enrollment
-                    </button>
+                    <div class="actions">
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        [disabled]="annulationEnCours()"
+                        (click)="demanderAnnulation(inscription)"
+                      >
+                        Cancel enrollment
+                      </button>
+                    </div>
                   } @else {
                     <span class="muted">No action</span>
                   }
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="7" class="state">
-                  No enrollments found. Create the first enrollment.
                 </td>
               </tr>
             }
@@ -158,6 +145,8 @@
 <app-confirmation-dialog
   [open]="inscriptionAAnnuler() !== null"
   title="Cancel enrollment"
+  cancelLabel="Keep enrollment"
+  confirmLabel="Cancel enrollment"
   [message]="messageConfirmation()"
   (confirmed)="confirmerAnnulation()"
   (cancelled)="annulerConfirmation()"

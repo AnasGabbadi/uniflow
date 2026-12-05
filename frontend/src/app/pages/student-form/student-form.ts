@@ -14,7 +14,6 @@ import { EtudiantService } from '../../services/etudiant.service';
   selector: 'app-student-form',
   imports: [ReactiveFormsModule, RouterLink, UiFormField, UiAlert, UiLoading],
   templateUrl: './student-form.html',
-  styleUrl: './student-form.scss',
 })
 export class StudentForm {
   private readonly fb = inject(FormBuilder);

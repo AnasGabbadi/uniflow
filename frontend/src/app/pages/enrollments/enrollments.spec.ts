@@ -95,7 +95,7 @@ describe('Enrollments — chargement et erreurs (IP-45)', () => {
     fixture.detectChanges();
 
     const bouton = (fixture.nativeElement as HTMLElement).querySelector(
-      'button.link-danger',
+      'tbody button.btn-danger',
     ) as HTMLButtonElement;
     expect(composant.annulationEnCours()).toBe(true);
     expect(bouton.disabled).toBe(true);

@@ -116,7 +116,7 @@ describe('TrainingDetail', () => {
     composant.supprimer();
     fixture.detectChanges();
     const bouton = (fixture.nativeElement as HTMLElement).querySelector(
-      'button.danger',
+      '.page-actions button.btn-danger',
     ) as HTMLButtonElement;
     expect(bouton.disabled).toBe(true);
     expect(bouton.textContent).toContain('Deleting');

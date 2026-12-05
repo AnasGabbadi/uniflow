@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { UiAlert } from '../../components/shared/ui-alert/ui-alert';
+import { UiButton } from '../../components/shared/ui-button/ui-button';
 import { UiLoading } from '../../components/shared/ui-loading/ui-loading';
 import { Etudiant } from '../../models/etudiant.model';
 import { Formation } from '../../models/formation.model';
@@ -12,8 +13,7 @@ import { FormationService } from '../../services/formation.service';
 
 @Component({
   selector: 'app-students',
-  standalone: true,
-  imports: [RouterLink, UiAlert, UiLoading],
+  imports: [RouterLink, UiAlert, UiButton, UiLoading],
   templateUrl: './students.html',
   styleUrl: './students.scss',
 })
@@ -145,11 +145,12 @@ export class Students implements OnInit {
       .toLowerCase();
   }
 
-  ajouter(): void {
-    void this.router.navigate(['/students/new']);
+  /** Valeur d'un <input> ou d'un <select> à partir de son événement (évite $any dans le template). */
+  valeurChamp(event: Event): string {
+    return (event.target as HTMLInputElement | HTMLSelectElement).value;
   }
 
-  modifier(id: number): void {
-    void this.router.navigate(['/students', id, 'edit']);
+  ajouter(): void {
+    void this.router.navigate(['/students/new']);
   }
 }

@@ -63,7 +63,7 @@ describe('Students', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Aucun étudiant');
+    expect(fixture.nativeElement.textContent).toContain('No student matches');
   });
 
   it('affiche une erreur si le chargement échoue', async () => {
@@ -115,7 +115,7 @@ describe('Students', () => {
     expect(element.querySelector('app-ui-alert button')?.textContent).toContain('Retry');
     expect(element.querySelector('table')).toBeNull();
     expect(element.querySelector('.empty-state')).toBeNull();
-    expect(element.textContent).not.toContain('Aucun étudiant');
+    expect(element.textContent).not.toContain('No student matches');
   });
 
   it("n'affiche pas l'état vide si le filtre par formation échoue", async () => {

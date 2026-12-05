@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 
 import { ConfirmationDialog } from '../../components/shared/confirmation-dialog/confirmation-dialog';
 import { UiAlert } from '../../components/shared/ui-alert/ui-alert';
+import { UiButton } from '../../components/shared/ui-button/ui-button';
+import { UiFormField } from '../../components/shared/ui-form-field/ui-form-field';
 import { UiLoading } from '../../components/shared/ui-loading/ui-loading';
 import { Etudiant } from '../../models/etudiant.model';
 import { Formation } from '../../models/formation.model';
@@ -15,9 +17,8 @@ import { InscriptionService } from '../../services/inscription.service';
 
 @Component({
   selector: 'app-enrollments',
-  imports: [DatePipe, FormsModule, ConfirmationDialog, UiAlert, UiLoading],
+  imports: [DatePipe, FormsModule, ConfirmationDialog, UiAlert, UiButton, UiFormField, UiLoading],
   templateUrl: './enrollments.html',
-  styleUrl: './enrollments.scss',
 })
 export class Enrollments {
   private readonly inscriptionService = inject(InscriptionService);

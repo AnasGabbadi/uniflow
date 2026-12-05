@@ -37,7 +37,6 @@ const NOMBRE_ENTIER = /^\d+$/;
   selector: 'app-training-form',
   imports: [ReactiveFormsModule, RouterLink, UiFormField, UiAlert, UiLoading],
   templateUrl: './training-form.html',
-  styleUrl: './training-form.scss',
 })
 export class TrainingForm {
   private readonly fb = inject(FormBuilder);

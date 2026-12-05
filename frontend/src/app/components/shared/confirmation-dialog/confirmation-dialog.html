@@ -1,16 +1,29 @@
-@if (open) {
+@if (open()) {
   <div class="overlay">
-    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">
-      <h2 id="dialog-title">
-        {{ title }}
-      </h2>
+    <div
+      class="dialog"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titreId"
+      [attr.aria-describedby]="messageId"
+    >
+      <h2 class="dialog-title" [id]="titreId">{{ title() }}</h2>
 
-      <p>{{ message }}</p>
+      <p class="dialog-message" [id]="messageId">{{ message() }}</p>
 
-      <div class="actions">
-        <button type="button" class="cancel" (click)="cancelled.emit()">Cancel</button>
+      <div class="dialog-actions">
+        <button
+          #premierBouton
+          type="button"
+          class="btn btn-secondary cancel"
+          (click)="cancelled.emit()"
+        >
+          {{ cancelLabel() }}
+        </button>
 
-        <button type="button" class="confirm" (click)="confirmed.emit()">Confirm</button>
+        <button type="button" class="btn btn-danger confirm" (click)="confirmed.emit()">
+          {{ confirmLabel() }}
+        </button>
       </div>
     </div>
   </div>

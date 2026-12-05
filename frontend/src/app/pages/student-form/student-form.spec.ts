@@ -50,6 +50,27 @@ describe('StudentForm', () => {
     TestBed.inject(HttpTestingController).verify();
   });
 
+  describe('accessibilité', () => {
+    it('marque les champs obligatoires et relie chaque erreur à son champ', () => {
+      creerComposant(null);
+      const fixture = TestBed.createComponent(StudentForm);
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+      const nom = element.querySelector('#nom') as HTMLInputElement;
+
+      expect(nom.getAttribute('aria-required')).toBe('true');
+      expect(nom.getAttribute('aria-invalid')).toBeNull();
+      expect(element.querySelector('#telephone')?.getAttribute('aria-required')).toBeNull();
+
+      fixture.componentInstance.enregistrer();
+      fixture.detectChanges();
+
+      expect(nom.getAttribute('aria-invalid')).toBe('true');
+      expect(nom.getAttribute('aria-describedby')).toBe('nom-error');
+      expect(element.querySelector('#nom-error')?.textContent).toContain('This field is required.');
+    });
+  });
+
   describe('création', () => {
     let composant: StudentForm;
     let http: HttpTestingController;
