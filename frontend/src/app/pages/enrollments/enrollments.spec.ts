@@ -184,3 +184,121 @@ describe('Enrollments — chargement et erreurs (IP-45)', () => {
     expect(composant.formulaireVisible()).toBe(false);
   });
 });
+
+describe('Enrollments — validation (IP-86)', () => {
+  let http: HttpTestingController;
+
+  const base = {
+    etudiant: { id: 1, nom: 'El Amrani', prenom: 'Sara', email: 'sara@example.ma' },
+    formation: { id: 2, intitule: 'DevOps' },
+    dateInscription: '2026-11-20',
+  };
+  const enAttente = { ...base, id: 4, statut: 'EN_ATTENTE' } as Inscription;
+  const validee = { ...base, id: 5, statut: 'VALIDEE' } as Inscription;
+  const annulee = { ...base, id: 6, statut: 'ANNULEE' } as Inscription;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [Enrollments],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  function charger(inscriptions: Inscription[]): ComponentFixture<Enrollments> {
+    const fixture = TestBed.createComponent(Enrollments);
+    http.expectOne('/api/inscriptions').flush(inscriptions);
+    http.expectOne('/api/etudiants').flush([]);
+    http.expectOne('/api/formations').flush([]);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function ligne(fixture: ComponentFixture<Enrollments>, id: number): HTMLTableRowElement {
+    const lignes = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr');
+    return [...lignes].find((tr) => tr.textContent?.includes(`#${id}`)) as HTMLTableRowElement;
+  }
+
+  it("n'affiche « Validate » que sur une inscription EN_ATTENTE", () => {
+    const fixture = charger([enAttente, validee, annulee]);
+
+    expect(ligne(fixture, 4).querySelector('button.validate')?.textContent).toContain('Validate');
+    expect(ligne(fixture, 5).querySelector('button.validate')).toBeNull();
+    expect(ligne(fixture, 6).querySelector('button.validate')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('button.validate').length).toBe(
+      1,
+    );
+  });
+
+  it('valide, désactive les actions pendant la requête et met la ligne à jour sans recharger', () => {
+    const fixture = charger([enAttente, validee]);
+    const composant = fixture.componentInstance;
+
+    (ligne(fixture, 4).querySelector('button.validate') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const requete = http.expectOne('/api/inscriptions/4/statut');
+    expect(requete.request.method).toBe('PATCH');
+    expect(requete.request.body).toEqual({ statut: 'VALIDEE' });
+    const actions = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+      'tbody button',
+    );
+    expect([...actions].every((b) => b.disabled)).toBe(true);
+
+    requete.flush({ ...enAttente, statut: 'VALIDEE' });
+    fixture.detectChanges();
+
+    expect(composant.validationEnCours()).toBe(false);
+    expect(composant.inscriptions().find((i) => i.id === 4)?.statut).toBe('VALIDEE');
+    expect(ligne(fixture, 4).querySelector('.badge')?.textContent).toContain('Validated');
+    expect(ligne(fixture, 4).querySelector('button.validate')).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[role="status"]')?.textContent,
+    ).toContain('Enrollment validated successfully!');
+    // Pas de rechargement : http.verify() (afterEach) échouerait sur une requête GET en attente.
+  });
+
+  it("affiche l'erreur de l'API et laisse la ligne inchangée si la validation échoue", () => {
+    const fixture = charger([enAttente]);
+    const composant = fixture.componentInstance;
+
+    composant.valider(enAttente);
+    http
+      .expectOne('/api/inscriptions/4/statut')
+      .flush({ code: 'TRANSITION_INTERDITE' }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+
+    expect(composant.erreur()).toBe(MESSAGES_PAR_CODE.TRANSITION_INTERDITE);
+    expect(composant.succes()).toBeNull();
+    expect(composant.inscriptions()[0].statut).toBe('EN_ATTENTE');
+    const bouton = ligne(fixture, 4).querySelector('button.validate') as HTMLButtonElement;
+    expect(bouton.disabled).toBe(false);
+  });
+
+  it("n'appelle pas l'API pour une inscription qui n'est pas EN_ATTENTE", () => {
+    const fixture = charger([validee]);
+
+    fixture.componentInstance.valider(validee);
+
+    http.expectNone('/api/inscriptions/5/statut');
+  });
+
+  it('« Cancel enrollment » : la boîte propose « Keep enrollment », qui n’annule rien', () => {
+    const fixture = charger([enAttente]);
+    const element = fixture.nativeElement as HTMLElement;
+
+    (ligne(fixture, 4).querySelector('button.btn-danger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const garder = element.querySelector('button.cancel') as HTMLButtonElement;
+    expect(garder.textContent).toContain('Keep enrollment');
+    expect(element.querySelector('button.confirm')?.textContent).toContain('Cancel enrollment');
+
+    garder.click();
+    fixture.detectChanges();
+
+    expect(element.querySelector('[role="alertdialog"]')).toBeNull();
+    http.expectNone('/api/inscriptions/4/statut');
+  });
+});
