@@ -1,0 +1,23 @@
+$ kubectl get pods,svc,deploy,statefulset,pvc -n uniflow -o wide
+NAME                                    READY   STATUS    RESTARTS   AGE     IP           NODE       NOMINATED NODE   READINESS GATES
+pod/postgres-0                          1/1     Running   0          2m41s   10.244.0.3   minikube   <none>           <none>
+pod/uniflow-backend-6765f85b7-jkwqk     1/1     Running   0          2m41s   10.244.0.4   minikube   <none>           <none>
+pod/uniflow-frontend-6f68749988-pxgdk   1/1     Running   0          13s     10.244.0.5   minikube   <none>           <none>
+
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/postgres           ClusterIP   None            <none>        5432/TCP       2m45s   app=postgres
+service/uniflow-backend    ClusterIP   10.105.170.83   <none>        8080/TCP       2m41s   app=uniflow-backend
+service/uniflow-frontend   NodePort    10.104.144.61   <none>        80:31808/TCP   13s     app=uniflow-frontend
+
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS         IMAGES                    SELECTOR
+deployment.apps/uniflow-backend    1/1     1            1           2m41s   uniflow-backend    uniflow:latest            app=uniflow-backend
+deployment.apps/uniflow-frontend   1/1     1            1           13s     uniflow-frontend   uniflow-frontend:latest   app=uniflow-frontend
+
+NAME                        READY   AGE     CONTAINERS   IMAGES
+statefulset.apps/postgres   1/1     2m43s   postgres     postgres:16-alpine
+
+NAME                                       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+persistentvolumeclaim/donnees-postgres-0   Bound    pvc-0de352de-365e-440a-9ece-928fc70719ed   1Gi        RWO            standard       <unset>                 2m41s   Filesystem
+
+$ kubectl get configmap uniflow-config -n uniflow -o jsonpath={.data.API_UPSTREAM}
+http://uniflow-backend:8080
