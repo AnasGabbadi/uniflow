@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 
 import {
@@ -150,5 +150,49 @@ describe('TrainingDetail', () => {
     http.expectOne('/api/formations/3').flush(null, { status: 404, statusText: 'Not Found' });
     expect(composant.introuvable()).toBe(true);
     expect(composant.erreur()).toBeNull();
+  });
+});
+
+describe('TrainingDetail — identifiant de l’URL (IP-84)', () => {
+  function creer(id: string): {
+    fixture: ComponentFixture<TrainingDetail>;
+    http: HttpTestingController;
+  } {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: 'trainings', component: Vide }]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id }) } },
+        },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(TrainingDetail);
+    fixture.detectChanges();
+    return { fixture, http };
+  }
+
+  it.each(['abc', '0', '-1', '1.5'])(
+    '« %s » : « Training not found » avec un lien vers la liste, sans appel HTTP',
+    (id) => {
+      const { fixture, http } = creer(id);
+      const vide = (fixture.nativeElement as HTMLElement).querySelector('.empty-state');
+
+      expect(fixture.componentInstance.introuvable()).toBe(true);
+      expect(vide?.textContent).toContain('Training not found');
+      expect(vide?.querySelector('a')?.getAttribute('href')).toBe('/trainings');
+      http.expectNone(() => true);
+      http.verify();
+    },
+  );
+
+  it('« 3 » : charge la formation', () => {
+    const { http } = creer('3');
+
+    expect(http.expectOne('/api/formations/3').request.method).toBe('GET');
+    http.verify();
   });
 });

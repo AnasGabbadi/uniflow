@@ -9,6 +9,7 @@ import { UiLoading } from '../../../components/shared/ui-loading/ui-loading';
 import { Formation, LIBELLES_STATUT_FORMATION } from '../../../models/formation.model';
 import { messageErreurApi } from '../../../services/api-error-messages';
 import { FormationService } from '../../../services/formation.service';
+import { lireIdRoute } from '../../../utils/route-id';
 
 @Component({
   selector: 'app-training-detail',
@@ -44,9 +45,15 @@ export class TrainingDetail {
 
   /** Charge la formation ; rappelée par le bouton « Retry » après une erreur. */
   charger(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.chargement.set(true);
+    const id = lireIdRoute(this.route);
     this.erreur.set(null);
+    if (id === null) {
+      // Identifiant invalide (« abc », « 0 », « 1.5 »…) : aucun appel à l'API.
+      this.introuvable.set(true);
+      this.chargement.set(false);
+      return;
+    }
+    this.chargement.set(true);
     this.introuvable.set(false);
     this.formationService.obtenir(id).subscribe({
       next: (formation) => {

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { StudentForm } from './student-form';
@@ -331,5 +331,79 @@ describe('StudentForm', () => {
       );
       requete.flush({ id: 1, ...requete.request.body });
     });
+  });
+});
+
+describe('StudentForm — identifiant de l’URL (IP-84)', () => {
+  function creer(id: string): {
+    fixture: ComponentFixture<StudentForm>;
+    http: HttpTestingController;
+  } {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter(ROUTES),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id }) } },
+        },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(StudentForm);
+    fixture.detectChanges();
+    return { fixture, http };
+  }
+
+  it.each(['abc', '0', '-1', '1.5'])(
+    '« %s » : « Student not found », sans GET ni PUT même si on enregistre',
+    (id) => {
+      const { fixture, http } = creer(id);
+      const composant = fixture.componentInstance;
+      const vide = (fixture.nativeElement as HTMLElement).querySelector('.empty-state');
+
+      expect(composant.introuvable()).toBe(true);
+      expect(composant.id).toBeNull();
+      expect(vide?.textContent).toContain('Student not found');
+      expect(vide?.querySelector('a')?.getAttribute('href')).toBe('/students');
+      expect((fixture.nativeElement as HTMLElement).querySelector('form')).toBeNull();
+
+      remplir(composant);
+      composant.enregistrer();
+
+      http.expectNone(() => true);
+      http.verify();
+    },
+  );
+
+  it('« 7 » : charge l’étudiant (GET) puis enregistre avec un PUT sur /7', () => {
+    const { fixture, http } = creer('7');
+    const composant = fixture.componentInstance;
+    http.expectOne('/api/etudiants/7').flush({
+      id: 7,
+      nom: 'El Amrani',
+      prenom: 'Sara',
+      email: 'sara@example.ma',
+      telephone: null,
+      adresse: null,
+      dateNaissance: null,
+    });
+
+    composant.enregistrer();
+
+    const requete = http.expectOne('/api/etudiants/7');
+    expect(requete.request.method).toBe('PUT');
+    requete.flush({});
+    http.verify();
+  });
+
+  it('création : id vaut null, sans « not found » ni appel au chargement', () => {
+    const composant = creerComposant(null);
+
+    expect(composant.id).toBeNull();
+    expect(composant.modeEdition).toBe(false);
+    expect(composant.introuvable()).toBe(false);
+    TestBed.inject(HttpTestingController).expectNone(() => true);
   });
 });

@@ -7,7 +7,13 @@
     <app-ui-alert [message]="message"></app-ui-alert>
   }
 
-  @if (chargement()) {
+  @if (introuvable()) {
+    <div class="empty-state">
+      <h2>Training not found</h2>
+      <p>This training does not exist or has been deleted.</p>
+      <p><a class="btn btn-secondary" routerLink="/trainings">Back to the list</a></p>
+    </div>
+  } @else if (chargement()) {
     <app-ui-loading label="Loading training…"></app-ui-loading>
   } @else {
     <form class="form card" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>

@@ -20,6 +20,7 @@ import {
 import { messageErreurApi } from '../../../services/api-error-messages';
 import { lireErreurApi } from '../../../services/api-error.util';
 import { FormationService } from '../../../services/formation.service';
+import { lireIdRoute } from '../../../utils/route-id';
 
 /** La date de fin ne peut pas précéder la date de début (dates ISO comparables en texte). */
 export const periodeValide: ValidatorFn = (groupe: AbstractControl): ValidationErrors | null => {
@@ -45,7 +46,11 @@ export class TrainingForm {
   private readonly formationService = inject(FormationService);
 
   readonly statuts = Object.entries(LIBELLES_STATUT_FORMATION) as [StatutFormation, string][];
+  /** Identifiant validé de la formation modifiée ; null en création (ou si l'URL est invalide). */
   readonly id: number | null;
+  readonly modeEdition: boolean;
+  /** Vrai si l'URL de modification contient un identifiant invalide : « Training not found ». */
+  readonly introuvable = signal(false);
   readonly chargement = signal(false);
   readonly enCours = signal(false);
   readonly erreurServeur = signal<string | null>(null);
@@ -72,15 +77,15 @@ export class TrainingForm {
   );
 
   constructor() {
-    const parametre = this.route.snapshot.paramMap.get('id');
-    this.id = parametre ? Number(parametre) : null;
-    if (this.id !== null) {
+    // /trainings/new : pas de paramètre, création. /trainings/:id/edit : modification.
+    this.modeEdition = this.route.snapshot.paramMap.has('id');
+    this.id = lireIdRoute(this.route);
+    if (this.modeEdition && this.id === null) {
+      // Identifiant invalide (« abc », « 0 », « 1.5 »…) : aucun appel à l'API, ni GET ni PUT.
+      this.introuvable.set(true);
+    } else if (this.id !== null) {
       this.charger(this.id);
     }
-  }
-
-  get modeEdition(): boolean {
-    return this.id !== null;
   }
 
   /** Message à afficher sous un champ, ou null s'il est valide ou pas encore touché. */
@@ -113,6 +118,9 @@ export class TrainingForm {
 
   enregistrer(): void {
     this.erreurServeur.set(null);
+    if (this.introuvable()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
