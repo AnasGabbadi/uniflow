@@ -37,6 +37,10 @@ export class Enrollments {
   readonly chargementEchoue = signal(false);
   /** Vrai pendant la requête d'annulation : les boutons « Cancel enrollment » sont désactivés. */
   readonly annulationEnCours = signal(false);
+  /** Vrai pendant la requête de validation : les boutons « Validate » sont désactivés. */
+  readonly validationEnCours = signal(false);
+  /** Une seule mise à jour de statut à la fois : désactive « Validate » et « Cancel enrollment ». */
+  readonly statutEnCours = computed(() => this.annulationEnCours() || this.validationEnCours());
 
   readonly formulaireVisible = signal(false);
   readonly inscriptionAAnnuler = signal<Inscription | null>(null);
@@ -139,6 +143,34 @@ export class Enrollments {
     });
   }
 
+  /** Passe une inscription EN_ATTENTE à VALIDEE ; la ligne est mise à jour sans recharger la liste. */
+  valider(inscription: Inscription): void {
+    if (inscription.statut !== 'EN_ATTENTE') {
+      return;
+    }
+    this.erreur.set(null);
+    this.succes.set(null);
+    this.validationEnCours.set(true);
+
+    this.inscriptionService.changerStatut(inscription.id, 'VALIDEE').subscribe({
+      next: (miseAJour) => {
+        this.remplacer(miseAJour);
+        this.succes.set('Enrollment validated successfully!');
+        this.validationEnCours.set(false);
+      },
+      error: (err: unknown) => {
+        this.erreur.set(messageErreurApi(err));
+        this.validationEnCours.set(false);
+      },
+    });
+  }
+
+  private remplacer(miseAJour: Inscription): void {
+    this.inscriptions.update((liste) =>
+      liste.map((item) => (item.id === miseAJour.id ? miseAJour : item)),
+    );
+  }
+
   demanderAnnulation(inscription: Inscription): void {
     this.inscriptionAAnnuler.set(inscription);
   }
@@ -161,9 +193,7 @@ export class Enrollments {
 
     this.inscriptionService.changerStatut(inscription.id, 'ANNULEE').subscribe({
       next: (miseAJour) => {
-        this.inscriptions.update((liste) =>
-          liste.map((item) => (item.id === miseAJour.id ? miseAJour : item)),
-        );
+        this.remplacer(miseAJour);
         this.succes.set('Enrollment cancelled successfully!');
         this.annulationEnCours.set(false);
       },

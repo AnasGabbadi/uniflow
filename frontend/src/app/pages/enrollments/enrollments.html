@@ -120,10 +120,20 @@
                 <td>
                   @if (inscription.statut !== 'ANNULEE') {
                     <div class="actions">
+                      @if (inscription.statut === 'EN_ATTENTE') {
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm validate"
+                          [disabled]="statutEnCours()"
+                          (click)="valider(inscription)"
+                        >
+                          Validate
+                        </button>
+                      }
                       <button
                         type="button"
                         class="btn btn-danger btn-sm"
-                        [disabled]="annulationEnCours()"
+                        [disabled]="statutEnCours()"
                         (click)="demanderAnnulation(inscription)"
                       >
                         Cancel enrollment

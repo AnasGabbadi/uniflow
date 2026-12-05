@@ -7,10 +7,13 @@
     <div class="empty-state">
       <h1>Student not found</h1>
       <p>This student does not exist or has been deleted.</p>
+      <p><a class="btn btn-secondary" routerLink="/students">Back to the list</a></p>
     </div>
-  } @else if (error(); as message) {
-    <app-ui-alert [message]="message" [retryable]="true" (retry)="charger()"></app-ui-alert>
   } @else if (student(); as s) {
+    @if (error(); as message) {
+      <app-ui-alert [message]="message"></app-ui-alert>
+    }
+
     <header class="page-header">
       <h1>{{ s.prenom }} {{ s.nom }}</h1>
     </header>
@@ -25,5 +28,28 @@
       <dt>Date of birth</dt>
       <dd>{{ s.dateNaissance ? (s.dateNaissance | date: 'dd/MM/yyyy') : '—' }}</dd>
     </dl>
+
+    <div class="page-actions">
+      <a class="btn btn-primary" [routerLink]="['/students', s.id, 'edit']">Edit</a>
+      <button
+        type="button"
+        class="btn btn-danger"
+        [disabled]="suppressionEnCours()"
+        (click)="confirmationOuverte.set(true)"
+      >
+        {{ suppressionEnCours() ? 'Deleting…' : 'Delete' }}
+      </button>
+    </div>
+
+    <app-confirmation-dialog
+      [open]="confirmationOuverte()"
+      title="Delete student"
+      confirmLabel="Delete"
+      [message]="messageSuppression()"
+      (confirmed)="supprimer()"
+      (cancelled)="confirmationOuverte.set(false)"
+    ></app-confirmation-dialog>
+  } @else if (error(); as message) {
+    <app-ui-alert [message]="message" [retryable]="true" (retry)="charger()"></app-ui-alert>
   }
 </section>

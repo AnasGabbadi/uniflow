@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
+import { ConfirmationDialog } from '../../components/shared/confirmation-dialog/confirmation-dialog';
 import { UiAlert } from '../../components/shared/ui-alert/ui-alert';
 import { UiButton } from '../../components/shared/ui-button/ui-button';
 import { UiLoading } from '../../components/shared/ui-loading/ui-loading';
@@ -10,10 +11,15 @@ import { Formation } from '../../models/formation.model';
 import { messageErreurApi } from '../../services/api-error-messages';
 import { EtudiantService } from '../../services/etudiant.service';
 import { FormationService } from '../../services/formation.service';
+import {
+  CLE_SUCCES_ETUDIANTS,
+  messageEtudiantSupprime,
+  messageSuppressionEtudiant,
+} from './student-messages';
 
 @Component({
   selector: 'app-students',
-  imports: [RouterLink, UiAlert, UiButton, UiLoading],
+  imports: [RouterLink, ConfirmationDialog, UiAlert, UiButton, UiLoading],
   templateUrl: './students.html',
   styleUrl: './students.scss',
 })
@@ -32,7 +38,17 @@ export class Students implements OnInit {
   readonly loading = signal(true);
   readonly filterLoading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly success = signal<string | null>(null);
+  /** Message de succès, éventuellement transmis par la page précédente (état de navigation). */
+  readonly success = signal<string | null>(this.lireSuccesTransmis());
+
+  /** Étudiant dont la suppression attend une confirmation. */
+  readonly aSupprimer = signal<Etudiant | null>(null);
+  /** Vrai pendant la requête de suppression : les boutons « Delete » sont désactivés. */
+  readonly suppressionEnCours = signal(false);
+  readonly messageSuppression = computed(() => {
+    const etudiant = this.aSupprimer();
+    return etudiant ? messageSuppressionEtudiant(etudiant) : '';
+  });
 
   /** Échec du chargement de la liste des étudiants. */
   readonly chargementEchoue = signal(false);
@@ -152,5 +168,43 @@ export class Students implements OnInit {
 
   ajouter(): void {
     void this.router.navigate(['/students/new']);
+  }
+
+  demanderSuppression(etudiant: Etudiant): void {
+    this.aSupprimer.set(etudiant);
+  }
+
+  annulerSuppression(): void {
+    this.aSupprimer.set(null);
+  }
+
+  confirmerSuppression(): void {
+    const etudiant = this.aSupprimer();
+    if (!etudiant) {
+      return;
+    }
+    this.aSupprimer.set(null);
+    this.error.set(null);
+    this.success.set(null);
+    this.suppressionEnCours.set(true);
+
+    this.etudiantService
+      .supprimer(etudiant.id)
+      .pipe(finalize(() => this.suppressionEnCours.set(false)))
+      .subscribe({
+        next: () => {
+          const garder = (liste: Etudiant[]) => liste.filter((e) => e.id !== etudiant.id);
+          this.allStudents.update(garder);
+          this.formationStudents.update(garder);
+          this.success.set(messageEtudiantSupprime(etudiant));
+        },
+        error: (err: unknown) => this.error.set(messageErreurApi(err)),
+      });
+  }
+
+  private lireSuccesTransmis(): string | null {
+    const etat = this.router.currentNavigation()?.extras.state;
+    const message = etat?.[CLE_SUCCES_ETUDIANTS];
+    return typeof message === 'string' ? message : null;
   }
 }

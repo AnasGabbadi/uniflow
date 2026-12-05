@@ -84,6 +84,14 @@
                 <div class="actions">
                   <a class="btn btn-link btn-sm" [routerLink]="['/students', s.id]">View</a>
                   <a class="btn btn-link btn-sm" [routerLink]="['/students', s.id, 'edit']">Edit</a>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    [disabled]="suppressionEnCours()"
+                    (click)="demanderSuppression(s)"
+                  >
+                    Delete
+                  </button>
                 </div>
               </td>
             </tr>
@@ -93,3 +101,12 @@
     </div>
   }
 </section>
+
+<app-confirmation-dialog
+  [open]="aSupprimer() !== null"
+  title="Delete student"
+  confirmLabel="Delete"
+  [message]="messageSuppression()"
+  (confirmed)="confirmerSuppression()"
+  (cancelled)="annulerSuppression()"
+></app-confirmation-dialog>
