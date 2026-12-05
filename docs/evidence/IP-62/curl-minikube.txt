@@ -1,10 +1,10 @@
-# IP-62 : vérifications du front servi par Minikube
+# IP-62 : vérifications du front servi par Minikube (Nginx 1.30.8)
 # Accès : kubectl port-forward -n uniflow svc/uniflow-frontend 8081:80
 
 $ curl -s -i http://localhost:8081/healthz
 HTTP/1.1 200 OK
 Server: nginx
-Date: Sat, 05 Dec 2026 12:34:12 GMT
+Date: Sat, 05 Dec 2026 12:53:59 GMT
 Content-Type: text/plain
 Content-Length: 2
 Connection: keep-alive
@@ -17,13 +17,13 @@ ok
 $ curl -s -I http://localhost:8081/
 HTTP/1.1 200 OK
 Server: nginx
-Date: Sat, 05 Dec 2026 12:34:12 GMT
+Date: Sat, 05 Dec 2026 12:53:59 GMT
 Content-Type: text/html
 Content-Length: 1788
-Last-Modified: Sat, 05 Dec 2026 12:11:10 GMT
+Last-Modified: Sat, 05 Dec 2026 12:52:29 GMT
 Connection: keep-alive
 Vary: Accept-Encoding
-ETag: "6b13ff5e-6fc"
+ETag: "6b14090d-6fc"
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: strict-origin-when-cross-origin
@@ -33,13 +33,13 @@ Accept-Ranges: bytes
 $ curl -s -I http://localhost:8081/students
 HTTP/1.1 200 OK
 Server: nginx
-Date: Sat, 05 Dec 2026 12:34:12 GMT
+Date: Sat, 05 Dec 2026 12:53:59 GMT
 Content-Type: text/html
 Content-Length: 1788
-Last-Modified: Sat, 05 Dec 2026 12:11:10 GMT
+Last-Modified: Sat, 05 Dec 2026 12:52:29 GMT
 Connection: keep-alive
 Vary: Accept-Encoding
-ETag: "6b13ff5e-6fc"
+ETag: "6b14090d-6fc"
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: strict-origin-when-cross-origin

@@ -1,28 +1,28 @@
 $ kubectl describe pod -n uniflow -l app=uniflow-frontend
-Name:             uniflow-frontend-6f68749988-pxgdk
+Name:             uniflow-frontend-66f7744ccb-tx96k
 Namespace:        uniflow
 Priority:         0
 Service Account:  default
 Node:             minikube/192.168.49.2
-Start Time:       Sat, 05 Dec 2026 12:33:50 +0000
+Start Time:       Sat, 05 Dec 2026 12:53:34 +0000
 Labels:           app=uniflow-frontend
-                  pod-template-hash=6f68749988
-Annotations:      <none>
+                  pod-template-hash=66f7744ccb
+Annotations:      kubectl.kubernetes.io/restartedAt: 2026-12-05T12:53:33Z
 Status:           Running
 SeccompProfile:   RuntimeDefault
-IP:               10.244.0.5
+IP:               10.244.0.6
 IPs:
-  IP:           10.244.0.5
-Controlled By:  ReplicaSet/uniflow-frontend-6f68749988
+  IP:           10.244.0.6
+Controlled By:  ReplicaSet/uniflow-frontend-66f7744ccb
 Containers:
   uniflow-frontend:
-    Container ID:   containerd://bf2c6e9359117f289c7b88034e3a0e9c38e1d96e7facb5b6d6ae38ad87cc08b2
+    Container ID:   containerd://3642f3b41e69736ef666875e848d755632644f5a3150cdf253128e0054bd0f3d
     Image:          uniflow-frontend:latest
-    Image ID:       sha256:bd12554422bfb22a5742341b4c6e7c92b3de4f0fc120bb809e08cc358369fe1c
+    Image ID:       sha256:7d70c8fb64e2f968947a43217c3ed48d3737070c3922c957f02aa5032b7e0ca8
     Port:           8080/TCP (http)
     Host Port:      0/TCP (http)
     State:          Running
-      Started:      Sat, 05 Dec 2026 12:33:51 +0000
+      Started:      Sat, 05 Dec 2026 12:53:35 +0000
     Ready:          True
     Restart Count:  0
     Limits:
@@ -38,7 +38,7 @@ Containers:
     Mounts:
       /etc/nginx/conf.d from nginx-conf (rw)
       /tmp from tmp (rw)
-      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-cqr6d (ro)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4pc8r (ro)
 Conditions:
   Type                        Status
   PodReadyToStartContainers   True 
@@ -55,7 +55,7 @@ Volumes:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
     Medium:     
     SizeLimit:  <unset>
-  kube-api-access-cqr6d:
+  kube-api-access-4pc8r:
     Type:                    Projected (a volume that contains injected data from multiple sources)
     TokenExpirationSeconds:  3607
     ConfigMapName:           kube-root-ca.crt
@@ -68,7 +68,7 @@ Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists fo
 Events:
   Type    Reason     Age   From               Message
   ----    ------     ----  ----               -------
-  Normal  Scheduled  13s   default-scheduler  Successfully assigned uniflow/uniflow-frontend-6f68749988-pxgdk to minikube
-  Normal  Pulled     12s   kubelet            Container image "uniflow-frontend:latest" already present on machine and can be accessed by the pod
-  Normal  Created    12s   kubelet            Container created
-  Normal  Started    12s   kubelet            Container started
+  Normal  Scheduled  15s   default-scheduler  Successfully assigned uniflow/uniflow-frontend-66f7744ccb-tx96k to minikube
+  Normal  Pulled     15s   kubelet            Container image "uniflow-frontend:latest" already present on machine and can be accessed by the pod
+  Normal  Created    15s   kubelet            Container created
+  Normal  Started    14s   kubelet            Container started
