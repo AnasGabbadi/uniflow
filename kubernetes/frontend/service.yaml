@@ -1,0 +1,17 @@
+# Expose le front-end hors du cluster (NodePort) : port 80 du Service -> port 8080 (http) du conteneur.
+# Accès depuis le poste : minikube service ou kubectl port-forward (voir README).
+apiVersion: v1
+kind: Service
+metadata:
+  name: uniflow-frontend
+  namespace: uniflow
+  labels:
+    app: uniflow-frontend
+spec:
+  type: NodePort
+  selector:
+    app: uniflow-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

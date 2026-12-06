@@ -1,16 +1,16 @@
 .ui-loading {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 24px 0;
-  color: #475569;
+  gap: var(--space-3);
+  padding: var(--space-5) 0;
+  color: var(--color-text-muted);
 }
 
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid #cbd5e1;
-  border-top-color: #172d50;
+  border: 2px solid var(--color-on-primary-muted);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }

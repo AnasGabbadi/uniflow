@@ -14,7 +14,6 @@ import { FormationService } from '../../services/formation.service';
   selector: 'app-trainings',
   imports: [DatePipe, RouterLink, UiButton, ConfirmationDialog, UiAlert, UiLoading],
   templateUrl: './trainings.html',
-  styleUrl: './trainings.scss',
 })
 export class Trainings {
   private readonly formationService = inject(FormationService);

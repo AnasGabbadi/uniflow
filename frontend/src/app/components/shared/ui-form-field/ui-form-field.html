@@ -1,11 +1,14 @@
 <div class="form-field">
-  <label class="form-field-label" [attr.for]="controlId">
-    {{ label }}
-
-    @if (required) {
+  <label class="form-field-label" [attr.for]="controlId()">
+    {{ label() }}
+    @if (required()) {
       <span class="required" aria-hidden="true">*</span>
     }
   </label>
 
   <ng-content></ng-content>
+
+  @if (error(); as message) {
+    <small class="field-error" [id]="controlId() + '-error'">{{ message }}</small>
+  }
 </div>

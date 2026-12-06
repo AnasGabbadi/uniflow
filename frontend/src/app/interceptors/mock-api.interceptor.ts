@@ -98,13 +98,12 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  if (req.method !== 'GET') {
-    const status = req.method === 'POST' ? 201 : req.method === 'DELETE' ? 204 : 200;
-    const body = req.method === 'DELETE' ? null : { id: Number(id ?? 99), ...(req.body as object) };
-    return of(new HttpResponse({ status, body })).pipe(delay(LATENCE_MS));
+  if (req.method === 'POST' && !id) {
+    const body = { id: 99, ...(req.body as object) };
+    return of(new HttpResponse({ status: 201, body })).pipe(delay(LATENCE_MS));
   }
 
-  if (!id) {
+  if (req.method === 'GET' && !id) {
     const terme = req.params.get('recherche')?.toLowerCase();
     const resultat =
       ressource === 'etudiants' && terme
@@ -121,6 +120,18 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
       error: { title: 'Ressource introuvable', status: 404, code: 'RESSOURCE_INTROUVABLE' },
     });
     return throwError(() => erreur).pipe(delay(LATENCE_MS));
+  }
+
+  // DELETE /api/etudiants/{id}, /api/formations/{id} : 204, sans enregistrer la suppression.
+  if (req.method === 'DELETE') {
+    return of(new HttpResponse({ status: 204, body: null })).pipe(delay(LATENCE_MS));
+  }
+
+  // PUT /api/<ressource>/{id} et PATCH /api/inscriptions/{id}/statut : l'élément complet,
+  // avec les champs envoyés (le statut, par exemple), pour que la page puisse mettre sa ligne à jour.
+  if (req.method === 'PUT' || req.method === 'PATCH') {
+    const body = { ...element, ...(req.body as object), id: element.id };
+    return of(new HttpResponse({ status: 200, body })).pipe(delay(LATENCE_MS));
   }
 
   if (ressource === 'formations' && sousRessource === 'etudiants') {

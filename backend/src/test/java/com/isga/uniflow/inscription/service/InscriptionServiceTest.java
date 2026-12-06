@@ -1,5 +1,6 @@
 package com.isga.uniflow.inscription.service;
 
+import com.isga.uniflow.erreur.CodeErreur;
 import com.isga.uniflow.erreur.ConflitMetierException;
 import com.isga.uniflow.erreur.RessourceIntrouvableException;
 import com.isga.uniflow.etudiant.entity.Etudiant;
@@ -18,10 +19,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -60,7 +63,7 @@ class InscriptionServiceTest {
         Formation formation = uneFormation(3, "Java avancé", 20);
         when(etudiantRepository.findById(1)).thenReturn(Optional.of(etudiant));
         when(formationRepository.findById(3)).thenReturn(Optional.of(formation));
-        when(inscriptionRepository.existsByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(false);
+        when(inscriptionRepository.findByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(Optional.empty());
         when(inscriptionRepository.countByFormation_IdAndStatutIn(3, STATUTS_ACTIFS)).thenReturn(5L);
         when(inscriptionRepository.save(any(Inscription.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -88,7 +91,7 @@ class InscriptionServiceTest {
         // Capacité 20, 19 inscriptions actives : il reste exactement une place
         when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
         when(formationRepository.findById(3)).thenReturn(Optional.of(uneFormation(3, "Java avancé", 20)));
-        when(inscriptionRepository.existsByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(false);
+        when(inscriptionRepository.findByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(Optional.empty());
         when(inscriptionRepository.countByFormation_IdAndStatutIn(3, STATUTS_ACTIFS)).thenReturn(19L);
         when(inscriptionRepository.save(any(Inscription.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -122,12 +125,113 @@ class InscriptionServiceTest {
     void creerRefuseUneInscriptionEnDoublon() {
         when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
         when(formationRepository.findById(3)).thenReturn(Optional.of(uneFormation(3, "Java avancé", 20)));
-        when(inscriptionRepository.existsByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(true);
+        when(inscriptionRepository.findByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(Optional.of(
+                uneInscription(5, "VALIDEE")));
 
         ConflitMetierException ex = assertThrows(ConflitMetierException.class, () -> service.creer(request));
 
         assertEquals("L'étudiant Yassine Benali est déjà inscrit à la formation 'Java avancé'.",
                 ex.getMessage());
+        verify(inscriptionRepository, never()).save(any());
+    }
+
+    @Test
+    void creerRefuseUnDoublonMemeSiLInscriptionExistanteEstEnAttente() {
+        when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
+        when(formationRepository.findById(3)).thenReturn(Optional.of(uneFormation(3, "Java avancé", 20)));
+        when(inscriptionRepository.findByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(Optional.of(
+                uneInscription(5, "EN_ATTENTE")));
+
+        ConflitMetierException ex = assertThrows(ConflitMetierException.class, () -> service.creer(request));
+
+        assertEquals(CodeErreur.INSCRIPTION_EN_DOUBLE, ex.getCode());
+        verify(inscriptionRepository, never()).save(any());
+    }
+
+    // ---------- Réactivation d'une inscription annulée (RG-03) ----------
+
+    @Test
+    void creerReactiveUneInscriptionAnnuleeAuLieuDeLaRecreer() {
+        Inscription annulee = uneInscription(9, "ANNULEE");
+        annulee.setDateInscription(LocalDate.of(2026, 1, 15));
+        when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
+        when(formationRepository.findById(3)).thenReturn(Optional.of(uneFormation(3, "Java avancé", 20)));
+        when(inscriptionRepository.findByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(Optional.of(annulee));
+        when(inscriptionRepository.countByFormation_IdAndStatutIn(3, STATUTS_ACTIFS)).thenReturn(5L);
+        when(inscriptionRepository.save(any(Inscription.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        InscriptionResponse response = service.creer(request);
+
+        ArgumentCaptor<Inscription> captor = ArgumentCaptor.forClass(Inscription.class);
+        verify(inscriptionRepository).save(captor.capture());
+        Inscription saved = captor.getValue();
+
+        assertSame(annulee, saved);                                   // même ligne : pas de doublon en base
+        assertEquals("EN_ATTENTE", saved.getStatut());
+        assertEquals(LocalDate.now(), saved.getDateInscription());    // date remise à aujourd'hui
+        assertEquals(9, response.id());
+        assertEquals("EN_ATTENTE", response.statut());
+    }
+
+    @Test
+    void creerUneNouvelleInscriptionNeReutiliseAucuneLigneExistante() {
+        when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
+        when(formationRepository.findById(3)).thenReturn(Optional.of(uneFormation(3, "Java avancé", 20)));
+        when(inscriptionRepository.findByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(Optional.empty());
+        when(inscriptionRepository.countByFormation_IdAndStatutIn(3, STATUTS_ACTIFS)).thenReturn(0L);
+        when(inscriptionRepository.save(any(Inscription.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.creer(request);
+
+        ArgumentCaptor<Inscription> captor = ArgumentCaptor.forClass(Inscription.class);
+        verify(inscriptionRepository).save(captor.capture());
+        assertNotNull(captor.getValue());
+        assertEquals("EN_ATTENTE", captor.getValue().getStatut());
+        assertEquals(LocalDate.now(), captor.getValue().getDateInscription());
+    }
+
+    @Test
+    void creerRefuseLaReactivationSiLaFormationEstDevenueComplete() {
+        Inscription annulee = uneInscription(9, "ANNULEE");
+        when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
+        when(formationRepository.findById(3)).thenReturn(Optional.of(uneFormation(3, "Java avancé", 20)));
+        when(inscriptionRepository.findByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(Optional.of(annulee));
+        when(inscriptionRepository.countByFormation_IdAndStatutIn(3, STATUTS_ACTIFS)).thenReturn(20L);
+
+        ConflitMetierException ex = assertThrows(ConflitMetierException.class, () -> service.creer(request));
+
+        assertEquals(CodeErreur.FORMATION_COMPLETE, ex.getCode());
+        assertEquals("ANNULEE", annulee.getStatut());                 // l'inscription reste annulée
+        verify(inscriptionRepository, never()).save(any());
+    }
+
+    // ---------- Formation non ouverte (RG-09) : 409 ----------
+
+    @Test
+    void creerRefuseSiLaFormationEstFermee() {
+        Formation fermee = uneFormation(3, "Java avancé", 20);
+        fermee.setStatut("FERMEE");
+        when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
+        when(formationRepository.findById(3)).thenReturn(Optional.of(fermee));
+
+        ConflitMetierException ex = assertThrows(ConflitMetierException.class, () -> service.creer(request));
+
+        assertEquals(CodeErreur.FORMATION_NON_OUVERTE, ex.getCode());
+        assertEquals("La formation 'Java avancé' n'accepte pas de nouvelles inscriptions (statut : FERMEE).",
+                ex.getMessage());
+        verify(inscriptionRepository, never()).save(any());
+    }
+
+    @Test
+    void creerRefuseSiLaFormationEstArchivee() {
+        Formation archivee = uneFormation(3, "Java avancé", 20);
+        archivee.setStatut("ARCHIVEE");
+        when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
+        when(formationRepository.findById(3)).thenReturn(Optional.of(archivee));
+
+        ConflitMetierException ex = assertThrows(ConflitMetierException.class, () -> service.creer(request));
+
+        assertEquals(CodeErreur.FORMATION_NON_OUVERTE, ex.getCode());
         verify(inscriptionRepository, never()).save(any());
     }
 
@@ -137,7 +241,7 @@ class InscriptionServiceTest {
     void creerRefuseSiLaFormationEstComplete() {
         when(etudiantRepository.findById(1)).thenReturn(Optional.of(unEtudiant(1, "Benali", "Yassine")));
         when(formationRepository.findById(3)).thenReturn(Optional.of(uneFormation(3, "Java avancé", 20)));
-        when(inscriptionRepository.existsByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(false);
+        when(inscriptionRepository.findByEtudiant_IdAndFormation_Id(1, 3)).thenReturn(Optional.empty());
         when(inscriptionRepository.countByFormation_IdAndStatutIn(3, STATUTS_ACTIFS)).thenReturn(20L);
 
         ConflitMetierException ex = assertThrows(ConflitMetierException.class, () -> service.creer(request));
@@ -156,6 +260,15 @@ class InscriptionServiceTest {
         e.setPrenom(prenom);
         e.setEmail(prenom.toLowerCase() + "." + nom.toLowerCase() + "@mail.com");
         return e;
+    }
+
+    private Inscription uneInscription(int id, String statut) {
+        Inscription inscription = new Inscription();
+        ReflectionTestUtils.setField(inscription, "id", id);
+        inscription.setEtudiant(unEtudiant(1, "Benali", "Yassine"));
+        inscription.setFormation(uneFormation(3, "Java avancé", 20));
+        inscription.setStatut(statut);
+        return inscription;
     }
 
     private Formation uneFormation(int id, String intitule, int capaciteMax) {

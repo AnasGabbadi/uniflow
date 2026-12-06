@@ -9,12 +9,12 @@ import { EtudiantRequest } from '../../models/etudiant.model';
 import { messageErreurApi } from '../../services/api-error-messages';
 import { lireErreurApi } from '../../services/api-error.util';
 import { EtudiantService } from '../../services/etudiant.service';
+import { lireIdRoute } from '../../utils/route-id';
 
 @Component({
   selector: 'app-student-form',
   imports: [ReactiveFormsModule, RouterLink, UiFormField, UiAlert, UiLoading],
   templateUrl: './student-form.html',
-  styleUrl: './student-form.scss',
 })
 export class StudentForm {
   private readonly fb = inject(FormBuilder);
@@ -22,7 +22,11 @@ export class StudentForm {
   private readonly router = inject(Router);
   private readonly etudiantService = inject(EtudiantService);
 
+  /** Identifiant validé de l'étudiant modifié ; null en création (ou si l'URL est invalide). */
   readonly id: number | null;
+  readonly modeEdition: boolean;
+  /** Vrai si l'URL de modification contient un identifiant invalide : « Student not found ». */
+  readonly introuvable = signal(false);
   readonly chargement = signal(false);
   readonly enCours = signal(false);
   readonly erreurServeur = signal<string | null>(null);
@@ -58,16 +62,16 @@ export class StudentForm {
   });
 
   constructor() {
-    const parametre = this.route.snapshot.paramMap.get('id');
-    this.id = parametre ? Number(parametre) : null;
+    // /students/new : pas de paramètre, création. /students/:id/edit : modification.
+    this.modeEdition = this.route.snapshot.paramMap.has('id');
+    this.id = lireIdRoute(this.route);
 
-    if (this.id !== null && Number.isInteger(this.id) && this.id > 0) {
+    if (this.modeEdition && this.id === null) {
+      // Identifiant invalide (« abc », « 0 », « 1.5 »…) : aucun appel à l'API, ni GET ni PUT.
+      this.introuvable.set(true);
+    } else if (this.id !== null) {
       this.charger(this.id);
     }
-  }
-
-  get modeEdition(): boolean {
-    return this.id !== null;
   }
 
   messageErreur(champ: keyof typeof this.form.controls): string | null {
@@ -110,6 +114,10 @@ export class StudentForm {
 
   enregistrer(): void {
     this.erreurServeur.set(null);
+
+    if (this.introuvable()) {
+      return;
+    }
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();

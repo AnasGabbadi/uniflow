@@ -1,0 +1,195 @@
+
+name: Image Security Scan and Publish
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-scan:
+    name: Scan Backend Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend image (with retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Backend build attempt $attempt/3"
+
+            if docker build -t uniflow-backend:ci ./backend; then
+              echo "Backend image built successfully."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed. Retrying in ${delay} seconds..."
+              sleep "$delay"
+            fi
+          done
+
+          echo "Backend image build failed after 3 attempts."
+          exit 1
+
+      - name: Scan backend image and generate JSON report
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: uniflow-backend:ci
+          format: json
+          output: trivy-backend-report.json
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+          vuln-type: os,library
+
+      - name: Block critical vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: uniflow-backend:ci
+          format: table
+          severity: CRITICAL
+          exit-code: '1'
+          vuln-type: os,library
+
+      - name: Save scanned backend image
+        run: docker save uniflow-backend:ci -o backend-image.tar
+
+      - name: Upload scanned backend image
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-image
+          path: backend-image.tar
+          retention-days: 1
+
+      - name: Upload backend scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-backend-report
+          path: trivy-backend-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  frontend-scan:
+    name: Scan Frontend Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build frontend image (with retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Frontend build attempt $attempt/3"
+
+            if docker build -t uniflow-frontend:ci ./frontend; then
+              echo "Frontend image built successfully."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed. Retrying in ${delay} seconds..."
+              sleep "$delay"
+            fi
+          done
+
+          echo "Frontend image build failed after 3 attempts."
+          exit 1
+
+      - name: Scan frontend image and generate JSON report
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: uniflow-frontend:ci
+          format: json
+          output: trivy-frontend-report.json
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+          vuln-type: os,library
+
+      - name: Block critical vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: uniflow-frontend:ci
+          format: table
+          severity: CRITICAL
+          exit-code: '1'
+          vuln-type: os,library
+
+      - name: Save scanned frontend image
+        run: docker save uniflow-frontend:ci -o frontend-image.tar
+
+      - name: Upload scanned frontend image
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-image
+          path: frontend-image.tar
+          retention-days: 1
+
+      - name: Upload frontend scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-frontend-report
+          path: trivy-frontend-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  publish:
+    name: Publish Images to Docker Hub
+    runs-on: ubuntu-latest
+    needs: [backend-scan, frontend-scan]
+    if: (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') && github.event_name != 'pull_request'
+
+    steps:
+      - name: Download scanned backend image
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-image
+          path: ./backend-image
+
+      - name: Download scanned frontend image
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-image
+          path: ./frontend-image
+
+      - name: Load scanned images
+        run: |
+          docker load --input ./backend-image/backend-image.tar
+          docker load --input ./frontend-image/frontend-image.tar
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tag images with commit SHA
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
+        run: |
+          docker tag uniflow-backend:ci docker.io/youssefcontainer/uniflow-backend:${IMAGE_TAG}
+          docker tag uniflow-frontend:ci docker.io/youssefcontainer/uniflow-frontend:${IMAGE_TAG}
+
+      - name: Push images to Docker Hub
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
+        run: |
+          docker push docker.io/youssefcontainer/uniflow-backend:${IMAGE_TAG}
+          docker push docker.io/youssefcontainer/uniflow-frontend:${IMAGE_TAG}
