@@ -761,7 +761,7 @@
     },
     {
       "name": "Formations",
-      "description": "Comportements conformes au contrat (§4). Les cas d'erreur des formations sont dans le dossier des écarts (E1).",
+      "description": "Comportements conformes au contrat (§4), dont les erreurs au format Problem Details et la suppression en cascade (IP-70). Données uniques, supprimées à la fin du dossier.",
       "item": [
         {
           "name": "Créer une formation (201, OUVERTE par défaut)",
@@ -954,6 +954,44 @@
           ]
         },
         {
+          "name": "Consulter : identifiant inconnu (404 RESSOURCE_INTROUVABLE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/2147483647",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "2147483647"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Modifier sans statut : statut conservé (200)",
           "request": {
             "method": "PUT",
@@ -1032,6 +1070,183 @@
           ]
         },
         {
+          "name": "Préparation : étudiant S",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"{{etuSNom}}\", \"prenom\": \"Postman\", \"email\": \"{{etuSEmail}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('etuSNom', 'Pm-{u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));",
+                  "pm.collectionVariables.set('etuSEmail', 'pm.{u}@test.uniflow'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('etuS', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : formation S",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"intitule\": \"{{formSIntitule}}\", \"duree\": 20, \"capaciteMax\": 5, \"dateDebut\": \"2027-03-01\", \"dateFin\": \"2027-03-15\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('formSIntitule', 'Formation Postman {u}'.replace('{u}', Date.now().toString(36) + Math.random().toString(36).slice(2, 7)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('formS', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Préparation : inscrire l'étudiant S à la formation S",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etudiantId\": {{etuS}}, \"formationId\": {{formS}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('inscSS', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Supprimer une formation avec inscriptions : suppression en cascade (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formS}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formS}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Nettoyage : supprimer la formation (204)",
           "request": {
             "method": "DELETE",
@@ -1088,12 +1303,70 @@
               }
             }
           ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant S (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etuS}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etuS}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer la formation S si la cascade a échoué (204 ou 404)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formS}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formS}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Supprimée (204), ou déjà supprimée par la cascade E3 une fois corrigée (404)', () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
       "name": "Inscriptions",
-      "description": "Comportements conformes au contrat (§5). Les étudiants sont supprimés avant la formation : leurs inscriptions partent en cascade.",
+      "description": "Comportements conformes au contrat (§5), dont les filtres de la liste (IP-72), la réactivation d'une inscription annulée et le refus d'une formation non ouverte (IP-73). Les étudiants sont supprimés avant les formations : leurs inscriptions partent en cascade.",
       "item": [
         {
           "name": "Préparation : étudiant A",
@@ -2187,166 +2460,6 @@
           ]
         },
         {
-          "name": "Nettoyage : supprimer l'étudiant A et ses inscriptions (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/etudiants/{{etuA}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "etudiants",
-                "{{etuA}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Nettoyage : supprimer l'étudiant B et ses inscriptions (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/etudiants/{{etuB}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "etudiants",
-                "{{etuB}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Nettoyage : supprimer l'étudiant C et ses inscriptions (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/etudiants/{{etuC}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "etudiants",
-                "{{etuC}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Après suppression de A : inscription supprimée en cascade (404)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/inscriptions/{{inscA}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "inscriptions",
-                "{{inscA}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
-                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
-                  "    const b = pm.response.json();",
-                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
-                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
-                  "    pm.expect(b.status, 'status').to.eql(404);",
-                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
-                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
-                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Nettoyage : supprimer la formation (204)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/formations/{{formF}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "formations",
-                "{{formF}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Écarts au contrat (échecs attendus)",
-      "description": "Une requête par écart ouvert (E1, E3, E4, E5, E6), avec les assertions du contrat. Ces requêtes échouent tant que l'écart n'est pas corrigé. Les requêtes « Préparation » et « Nettoyage » doivent réussir. E2 et E11 n'ont pas de requête ici : ils ont été corrigés dans le contrat.",
-      "item": [
-        {
           "name": "Préparation : étudiant X",
           "request": {
             "method": "POST",
@@ -2600,46 +2713,7 @@
           ]
         },
         {
-          "name": "E1 : formation inconnue → 404 au format Problem Details",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/formations/2147483647",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "formations",
-                "2147483647"
-              ]
-            },
-            "description": "Écart E1. Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
-                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
-                  "    const b = pm.response.json();",
-                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
-                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
-                  "    pm.expect(b.status, 'status').to.eql(404);",
-                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
-                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
-                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Préparation E4/E5 : inscrire Y à Z (inscription que le filtre E4 doit exclure)",
+          "name": "Préparation : inscrire Y à Z (inscription que le filtre etudiantId doit exclure)",
           "request": {
             "method": "POST",
             "header": [
@@ -2682,7 +2756,7 @@
           ]
         },
         {
-          "name": "Préparation E5 : annuler l'inscription de Y",
+          "name": "Préparation : annuler l'inscription de Y à Z",
           "request": {
             "method": "PATCH",
             "header": [
@@ -2726,7 +2800,7 @@
           ]
         },
         {
-          "name": "E4 : filtre etudiantId de la liste des inscriptions",
+          "name": "Lister avec le filtre etudiantId : inscriptions de X seulement (200)",
           "request": {
             "method": "GET",
             "header": [],
@@ -2745,8 +2819,7 @@
                   "value": "{{etuX}}"
                 }
               ]
-            },
-            "description": "Écart E4. Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+            }
           },
           "event": [
             {
@@ -2766,7 +2839,7 @@
           ]
         },
         {
-          "name": "E5 : réinscription après annulation → réactivation (201)",
+          "name": "Se réinscrire après annulation : inscription réactivée (201, EN_ATTENTE)",
           "request": {
             "method": "POST",
             "header": [
@@ -2793,8 +2866,7 @@
                   "language": "json"
                 }
               }
-            },
-            "description": "Écart E5 (RG-03). Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+            }
           },
           "event": [
             {
@@ -2813,7 +2885,7 @@
           ]
         },
         {
-          "name": "E6 : inscription à une formation FERMEE → 409 FORMATION_NON_OUVERTE",
+          "name": "Inscrire à une formation FERMEE (409 FORMATION_NON_OUVERTE)",
           "request": {
             "method": "POST",
             "header": [
@@ -2840,8 +2912,7 @@
                   "language": "json"
                 }
               }
-            },
-            "description": "Écart E6. Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+            }
           },
           "event": [
             {
@@ -2865,22 +2936,79 @@
           ]
         },
         {
-          "name": "E3 : supprimer une formation avec inscriptions → 204 (cascade)",
+          "name": "Nettoyage : supprimer l'étudiant A et ses inscriptions (204)",
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/formations/{{formZ}}",
+              "raw": "{{baseUrl}}/api/etudiants/{{etuA}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "formations",
-                "{{formZ}}"
+                "etudiants",
+                "{{etuA}}"
               ]
-            },
-            "description": "Écart E3 (RG-12). Voir docs/api-tests/ecarts-contrat.md. Échec attendu tant que l'écart n'est pas corrigé."
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant B et ses inscriptions (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etuB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etuB}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer l'étudiant C et ses inscriptions (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/etudiants/{{etuC}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "etudiants",
+                "{{etuC}}"
+              ]
+            }
           },
           "event": [
             {
@@ -2953,7 +3081,74 @@
           ]
         },
         {
-          "name": "Nettoyage : supprimer la formation Z (sans inscription désormais)",
+          "name": "Après suppression de A : inscription supprimée en cascade (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/inscriptions/{{inscA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inscriptions",
+                "{{inscA}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Problem Details : type, title, status, detail, instance, code = RESSOURCE_INTROUVABLE', () => {",
+                  "    const b = pm.response.json();",
+                  "    if ('type' in b) { pm.expect(b.type, 'type').to.eql('about:blank'); }",
+                  "    pm.expect(b.title, 'title').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.status, 'status').to.eql(404);",
+                  "    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+                  "    pm.expect(b.instance, 'instance').to.eql(pm.request.url.getPath());",
+                  "    pm.expect(b.code, 'code').to.eql('RESSOURCE_INTROUVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer la formation (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/formations/{{formF}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "formations",
+                "{{formF}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nettoyage : supprimer la formation Z (204)",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -2975,7 +3170,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Supprimée (204), ou déjà supprimée par la cascade E3 une fois corrigée (404)', () => pm.expect(pm.response.code).to.be.oneOf([204, 404]));"
+                  "pm.test('Code HTTP 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
