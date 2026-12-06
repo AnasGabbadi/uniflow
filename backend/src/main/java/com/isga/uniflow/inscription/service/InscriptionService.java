@@ -93,10 +93,23 @@ public class InscriptionService {
         return InscriptionResponse.from(inscriptionRepository.save(inscription));
     }
 
-    /** Renvoie toutes les inscriptions (triées par identifiant), liste vide s'il n'y en a aucune. */
+    /**
+     * Renvoie les inscriptions (triées par identifiant), liste vide s'il n'y en a aucune.
+     * Les filtres sont facultatifs et combinables (ET logique) : un filtre à {@code null} est ignoré.
+     * Un étudiant ou une formation inexistant donne simplement une liste vide (pas de 404).
+     * Le filtrage se fait en mémoire sur la liste déjà chargée avec ses détails : le volume de ce
+     * projet est faible. À passer en requête paramétrée si les données grossissent.
+     *
+     * @param etudiantId  identifiant de l'étudiant, ou null
+     * @param formationId identifiant de la formation, ou null
+     * @param statut      statut recherché, ou null
+     */
     @Transactional(readOnly = true)
-    public List<InscriptionResponse> lister() {
+    public List<InscriptionResponse> lister(Integer etudiantId, Integer formationId, StatutInscription statut) {
         return inscriptionRepository.findAllAvecDetails().stream()
+                .filter(i -> etudiantId == null || etudiantId.equals(i.getEtudiant().getId()))
+                .filter(i -> formationId == null || formationId.equals(i.getFormation().getId()))
+                .filter(i -> statut == null || statut.name().equals(i.getStatut()))
                 .map(InscriptionResponse::from)
                 .toList();
     }

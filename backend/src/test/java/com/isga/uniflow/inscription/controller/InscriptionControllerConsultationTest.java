@@ -3,6 +3,7 @@ package com.isga.uniflow.inscription.controller;
 import com.isga.uniflow.inscription.dto.InscriptionResponse;
 import com.isga.uniflow.inscription.dto.InscriptionResponse.EtudiantResume;
 import com.isga.uniflow.inscription.dto.InscriptionResponse.FormationResume;
+import com.isga.uniflow.inscription.entity.StatutInscription;
 import com.isga.uniflow.inscription.service.InscriptionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -47,7 +49,7 @@ class InscriptionControllerConsultationTest {
 
     @Test
     void lister_DoitRetourner200AvecToutesLesInscriptions() throws Exception {
-        when(inscriptionService.lister()).thenReturn(List.of(
+        when(inscriptionService.lister(null, null, null)).thenReturn(List.of(
                 uneReponse(1, 1, "Benali", "Yassine", 3, "Java avancé", "VALIDEE"),
                 uneReponse(2, 2, "Haddad", "Nour", 4, "Data Science", "EN_ATTENTE")));
 
@@ -68,11 +70,55 @@ class InscriptionControllerConsultationTest {
 
     @Test
     void lister_DoitRetourner200AvecUneListeVideSiAucuneInscription() throws Exception {
-        when(inscriptionService.lister()).thenReturn(List.of());
+        when(inscriptionService.lister(null, null, null)).thenReturn(List.of());
 
         mockMvc.perform(get(URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void lister_DoitTransmettreLesFiltresAuService() throws Exception {
+        when(inscriptionService.lister(1, 3, StatutInscription.VALIDEE)).thenReturn(List.of(
+                uneReponse(1, 1, "Benali", "Yassine", 3, "Java avancé", "VALIDEE")));
+
+        mockMvc.perform(get(URL)
+                        .param("etudiantId", "1")
+                        .param("formationId", "3")
+                        .param("statut", "VALIDEE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].statut").value("VALIDEE"));
+
+        verify(inscriptionService).lister(1, 3, StatutInscription.VALIDEE);
+    }
+
+    @Test
+    void lister_DoitAccepterUnSeulFiltre() throws Exception {
+        when(inscriptionService.lister(null, null, StatutInscription.ANNULEE)).thenReturn(List.of());
+
+        mockMvc.perform(get(URL).param("statut", "ANNULEE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(inscriptionService).lister(null, null, StatutInscription.ANNULEE);
+    }
+
+    @Test
+    void lister_DoitRetourner400SiLeStatutEstInconnu() throws Exception {
+        mockMvc.perform(get(URL).param("statut", "INCONNU"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(inscriptionService);
+    }
+
+    @Test
+    void lister_DoitRetourner400SiLIdentifiantDeLEtudiantNEstPasUnNombre() throws Exception {
+        mockMvc.perform(get(URL).param("etudiantId", "abc"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(inscriptionService);
     }
 
     @Test

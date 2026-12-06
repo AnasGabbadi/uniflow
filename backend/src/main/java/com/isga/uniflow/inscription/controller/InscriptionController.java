@@ -3,8 +3,10 @@ package com.isga.uniflow.inscription.controller;
 import com.isga.uniflow.inscription.dto.InscriptionRequest;
 import com.isga.uniflow.inscription.dto.InscriptionResponse;
 import com.isga.uniflow.inscription.dto.StatutInscriptionRequest;
+import com.isga.uniflow.inscription.entity.StatutInscription;
 import com.isga.uniflow.inscription.service.InscriptionService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -62,15 +65,24 @@ public class InscriptionController {
     }
 
     /**
-     * Liste toutes les inscriptions (liste vide s'il n'y en a aucune).
+     * Liste les inscriptions, triées par identifiant (liste vide s'il n'y en a aucune).
+     * Filtres facultatifs et combinables : etudiantId, formationId et statut (EN_ATTENTE, VALIDEE ou ANNULEE).
+     * Réponses : 200 OK, 400 si un filtre est invalide (identifiant non numérique, statut inconnu).
      */
-    @Operation(summary = "Lister les inscriptions")
+    @Operation(summary = "Lister les inscriptions, avec filtres facultatifs")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Liste des inscriptions (vide s'il n'y en a aucune)")
+            @ApiResponse(responseCode = "200", description = "Inscriptions correspondant aux filtres (liste vide si aucune)"),
+            @ApiResponse(responseCode = "400", description = "Filtre invalide (identifiant non numérique ou statut inconnu)")
     })
     @GetMapping
-    public ResponseEntity<List<InscriptionResponse>> lister() {
-        return ResponseEntity.ok(inscriptionService.lister());
+    public ResponseEntity<List<InscriptionResponse>> lister(
+            @Parameter(description = "Identifiant de l'étudiant")
+            @RequestParam(required = false) Integer etudiantId,
+            @Parameter(description = "Identifiant de la formation")
+            @RequestParam(required = false) Integer formationId,
+            @Parameter(description = "Statut : EN_ATTENTE, VALIDEE ou ANNULEE")
+            @RequestParam(required = false) StatutInscription statut) {
+        return ResponseEntity.ok(inscriptionService.lister(etudiantId, formationId, statut));
     }
 
     /**

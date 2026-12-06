@@ -7,6 +7,7 @@ import com.isga.uniflow.formation.entity.Formation;
 import com.isga.uniflow.formation.repository.FormationRepository;
 import com.isga.uniflow.inscription.dto.InscriptionResponse;
 import com.isga.uniflow.inscription.entity.Inscription;
+import com.isga.uniflow.inscription.entity.StatutInscription;
 import com.isga.uniflow.inscription.repository.InscriptionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,7 +52,7 @@ class InscriptionServiceConsultationTest {
                 uneInscription(1, 1, "Benali", "Yassine", 3, "Java avancé", "VALIDEE"),
                 uneInscription(2, 2, "Haddad", "Nour", 3, "Java avancé", "EN_ATTENTE")));
 
-        List<InscriptionResponse> resultat = service.lister();
+        List<InscriptionResponse> resultat = service.lister(null, null, null);
 
         assertEquals(2, resultat.size());
 
@@ -71,7 +72,60 @@ class InscriptionServiceConsultationTest {
     void listerRenvoieUneListeVideQuandIlNYADInscription() {
         when(inscriptionRepository.findAllAvecDetails()).thenReturn(List.of());
 
-        assertTrue(service.lister().isEmpty());
+        assertTrue(service.lister(null, null, null).isEmpty());
+    }
+
+    // ---------- Liste filtrée (IP-72) ----------
+
+    private List<Inscription> troisInscriptions() {
+        return List.of(
+                uneInscription(1, 1, "Benali", "Yassine", 3, "Java avancé", "VALIDEE"),
+                uneInscription(2, 1, "Benali", "Yassine", 4, "Data Science", "ANNULEE"),
+                uneInscription(3, 2, "Haddad", "Nour", 3, "Java avancé", "EN_ATTENTE"));
+    }
+
+    @Test
+    void listerFiltreParEtudiant() {
+        when(inscriptionRepository.findAllAvecDetails()).thenReturn(troisInscriptions());
+
+        List<InscriptionResponse> resultat = service.lister(1, null, null);
+
+        assertEquals(List.of(1, 2), resultat.stream().map(InscriptionResponse::id).toList());
+    }
+
+    @Test
+    void listerFiltreParFormation() {
+        when(inscriptionRepository.findAllAvecDetails()).thenReturn(troisInscriptions());
+
+        List<InscriptionResponse> resultat = service.lister(null, 3, null);
+
+        assertEquals(List.of(1, 3), resultat.stream().map(InscriptionResponse::id).toList());
+    }
+
+    @Test
+    void listerFiltreParStatut() {
+        when(inscriptionRepository.findAllAvecDetails()).thenReturn(troisInscriptions());
+
+        List<InscriptionResponse> resultat = service.lister(null, null, StatutInscription.ANNULEE);
+
+        assertEquals(List.of(2), resultat.stream().map(InscriptionResponse::id).toList());
+    }
+
+    @Test
+    void listerCombineLesTroisFiltres() {
+        when(inscriptionRepository.findAllAvecDetails()).thenReturn(troisInscriptions());
+
+        List<InscriptionResponse> resultat = service.lister(1, 3, StatutInscription.VALIDEE);
+
+        assertEquals(List.of(1), resultat.stream().map(InscriptionResponse::id).toList());
+    }
+
+    @Test
+    void listerRenvoieUneListeVideSiAucuneInscriptionNeCorrespondAuxFiltres() {
+        when(inscriptionRepository.findAllAvecDetails()).thenReturn(troisInscriptions());
+
+        assertTrue(service.lister(99, null, null).isEmpty());
+        assertTrue(service.lister(2, 4, null).isEmpty());
     }
 
     // ---------- Par identifiant ----------
