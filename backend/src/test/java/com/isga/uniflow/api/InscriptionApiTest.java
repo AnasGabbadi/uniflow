@@ -1,7 +1,6 @@
 package com.isga.uniflow.api;
 
 import com.jayway.jsonpath.JsonPath;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -151,7 +150,6 @@ class InscriptionApiTest extends ApiTestSupport {
                 .andExpect(status().isCreated());
     }
 
-    @Disabled("Écart E5 au contrat : une inscription ANNULEE n'est pas réactivée (409 INSCRIPTION_EN_DOUBLE au lieu de 201) — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("POST : une inscription annulée est réactivée (même id, EN_ATTENTE, date du jour) — RG-03")
     void reinscrireApresAnnulationReactiveLInscription() throws Exception {
@@ -170,7 +168,6 @@ class InscriptionApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.placesRestantes").value(4));
     }
 
-    @Disabled("Écart E6 au contrat : l'inscription à une formation FERMEE ou ARCHIVEE est acceptée (201 au lieu de 409 FORMATION_NON_OUVERTE) — voir docs/api-tests/ecarts-contrat.md")
     @ParameterizedTest(name = "[{index}] formation {0}")
     @CsvSource({"FERMEE", "ARCHIVEE"})
     @DisplayName("POST : 409 FORMATION_NON_OUVERTE si la formation est FERMEE ou ARCHIVEE")
@@ -194,7 +191,6 @@ class InscriptionApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$[*].id", hasItem(id)));
     }
 
-    @Disabled("Écart E4 au contrat : le filtre etudiantId de GET /api/inscriptions est ignoré — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("GET liste : filtre etudiantId")
     void listerFiltreParEtudiant() throws Exception {
@@ -206,7 +202,6 @@ class InscriptionApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$[*].id", containsInAnyOrder(jeu.e1f1, jeu.e1f2)));
     }
 
-    @Disabled("Écart E4 au contrat : le filtre formationId de GET /api/inscriptions est ignoré — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("GET liste : filtre formationId")
     void listerFiltreParFormation() throws Exception {
@@ -218,7 +213,6 @@ class InscriptionApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$[*].id", containsInAnyOrder(jeu.e1f1, jeu.e2f1)));
     }
 
-    @Disabled("Écart E4 au contrat : le filtre statut de GET /api/inscriptions est ignoré — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("GET liste : filtre statut")
     void listerFiltreParStatut() throws Exception {
@@ -231,7 +225,6 @@ class InscriptionApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$[*].id", not(hasItem(jeu.e1f1))));
     }
 
-    @Disabled("Écart E4 au contrat : les filtres combinés de GET /api/inscriptions sont ignorés — voir docs/api-tests/ecarts-contrat.md")
     @Test
     @DisplayName("GET liste : filtres etudiantId, formationId et statut combinés")
     void listerAvecLesFiltresCombines() throws Exception {
