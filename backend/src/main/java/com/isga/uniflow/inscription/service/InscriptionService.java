@@ -15,7 +15,9 @@ import com.isga.uniflow.inscription.repository.InscriptionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Logique métier des inscriptions : inscrire un étudiant, consulter les inscriptions,
@@ -38,10 +40,13 @@ public class InscriptionService {
 
     /**
      * Inscrit un étudiant existant à une formation existante (statut initial : EN_ATTENTE).
-     * Ordre des vérifications : étudiant, formation, doublon, capacité.
+     * Ordre des vérifications : étudiant, formation, formation ouverte (RG-09), doublon (RG-03), capacité.
+     * Si une inscription ANNULEE existe déjà pour ce couple, elle est réactivée (EN_ATTENTE, date du jour)
+     * au lieu d'être recréée (RG-03 : une seule ligne par couple étudiant / formation).
      *
      * @throws RessourceIntrouvableException si l'étudiant ou la formation n'existe pas (HTTP 404)
-     * @throws ConflitMetierException        si l'étudiant est déjà inscrit ou si la formation est complète (HTTP 409)
+     * @throws ConflitMetierException        si la formation n'est pas ouverte, si l'étudiant est déjà inscrit
+     *                                      ou si la formation est complète (HTTP 409)
      */
     @Transactional
     public InscriptionResponse creer(InscriptionRequest request) {
@@ -51,7 +56,18 @@ public class InscriptionService {
         Formation formation = formationRepository.findById(request.formationId())
                 .orElseThrow(() -> new RessourceIntrouvableException("formation", request.formationId()));
 
-        if (inscriptionRepository.existsByEtudiant_IdAndFormation_Id(etudiant.getId(), formation.getId())) {
+        // RG-09 : seule une formation OUVERTE accepte de nouvelles inscriptions
+        if (!Formation.STATUT_OUVERTE.equals(formation.getStatut())) {
+            throw new ConflitMetierException(CodeErreur.FORMATION_NON_OUVERTE,
+                    "La formation '" + formation.getIntitule()
+                            + "' n'accepte pas de nouvelles inscriptions (statut : " + formation.getStatut() + ").");
+        }
+
+        // RG-03 : une inscription active (EN_ATTENTE ou VALIDEE) interdit de s'inscrire une seconde fois
+        Optional<Inscription> existante = inscriptionRepository
+                .findByEtudiant_IdAndFormation_Id(etudiant.getId(), formation.getId());
+
+        if (existante.isPresent() && !StatutInscription.ANNULEE.name().equals(existante.get().getStatut())) {
             throw new ConflitMetierException(CodeErreur.INSCRIPTION_EN_DOUBLE,
                     "L'étudiant " + etudiant.getPrenom() + " " + etudiant.getNom()
                             + " est déjà inscrit à la formation '" + formation.getIntitule() + "'.");
@@ -67,10 +83,12 @@ public class InscriptionService {
                             + formation.getCapaciteMax() + ").");
         }
 
-        Inscription inscription = new Inscription();
+        // Réactivation d'une inscription annulée (RG-03) : on réutilise la ligne existante
+        Inscription inscription = existante.orElseGet(Inscription::new);
         inscription.setEtudiant(etudiant);
         inscription.setFormation(formation);
         inscription.setStatut(StatutInscription.EN_ATTENTE.name());
+        inscription.setDateInscription(LocalDate.now());
 
         return InscriptionResponse.from(inscriptionRepository.save(inscription));
     }
