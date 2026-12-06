@@ -53,17 +53,30 @@ spec:
                 secretKeyRef:
                   name: uniflow-db-secret
                   key: DB_PASSWORD
-          # Spring Boot + Flyway mettent quelques dizaines de secondes à démarrer.
-          readinessProbe:
-            tcpSocket:
+          # Sondes HTTP (IP-64), voir docs/probes.md.
+          # startupProbe : laisse jusqu'à 150 s à Spring Boot + Flyway ; les autres sondes attendent sa réussite.
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
               port: http
-            initialDelaySeconds: 20
-            periodSeconds: 10
+            periodSeconds: 5
+            failureThreshold: 30
+          # livenessProbe : le processus est vivant. Elle ne teste pas la base : redémarrer l'API ne répare pas PostgreSQL.
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /actuator/health/liveness
               port: http
-            initialDelaySeconds: 60
-            periodSeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # readinessProbe : l'API peut recevoir du trafic (état applicatif et base joignable).
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
           resources:
             requests:
               cpu: 100m
