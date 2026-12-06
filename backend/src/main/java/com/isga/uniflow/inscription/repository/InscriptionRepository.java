@@ -17,6 +17,9 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Intege
     /** Vrai si cet étudiant est déjà inscrit (quel que soit le statut) à cette formation. */
     boolean existsByEtudiant_IdAndFormation_Id(Integer idEtudiant, Integer idFormation);
 
+    /** L'inscription d'un étudiant à une formation, quel que soit son statut (au plus une : contrainte unique). */
+    Optional<Inscription> findByEtudiant_IdAndFormation_Id(Integer idEtudiant, Integer idFormation);
+
     /** Nombre d'inscriptions d'une formation dont le statut fait partie de la liste donnée. */
     long countByFormation_IdAndStatutIn(Integer idFormation, Collection<String> statuts);
 

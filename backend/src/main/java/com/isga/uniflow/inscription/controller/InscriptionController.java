@@ -39,14 +39,15 @@ public class InscriptionController {
     /**
      * Inscrit un étudiant à une formation.
      * Réponses : 201 Created (avec l'en-tête Location), 400 si données invalides,
-     * 404 si l'étudiant ou la formation n'existe pas, 409 si doublon ou formation complète.
+     * 404 si l'étudiant ou la formation n'existe pas, 409 si doublon, formation complète ou non ouverte.
+     * Une inscription annulée est réactivée (EN_ATTENTE, date du jour) au lieu d'être recréée.
      */
     @Operation(summary = "Inscrire un étudiant à une formation")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Inscription créée (en-tête Location renseigné)"),
             @ApiResponse(responseCode = "400", description = "Données invalides"),
             @ApiResponse(responseCode = "404", description = "Étudiant ou formation introuvable"),
-            @ApiResponse(responseCode = "409", description = "Inscription en double ou formation complète")
+            @ApiResponse(responseCode = "409", description = "Inscription en double, formation complète ou formation non ouverte")
     })
     @PostMapping
     public ResponseEntity<InscriptionResponse> inscrire(@Valid @RequestBody InscriptionRequest request) {
