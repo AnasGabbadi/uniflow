@@ -1,0 +1,4 @@
+﻿NAME                     ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+postgres-x4d52           IPv4          5432    10.244.0.3                14m
+uniflow-backend-c7w9g    IPv4          8080    10.244.0.14,10.244.0.15   12m
+uniflow-frontend-55wk7   IPv4          8080    10.244.0.6,10.244.0.7     9m33s
