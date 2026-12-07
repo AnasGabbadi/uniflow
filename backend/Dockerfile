@@ -6,18 +6,48 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 
-# Copy only pom.xml first so dependency downloads are cached
-# as long as the pom does not change
+# Copy pom.xml first to cache dependencies
 COPY pom.xml .
-RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -q dependency:go-offline
 
-# Copy the sources and package the executable jar.
-# Tests are run by the CI pipeline (mvn test), not during the image build.
-COPY src ./src
+# Download dependencies with retry to handle Maven Central HTTP 429
 RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -q clean package -DskipTests \
-    && cp target/*.jar /build/app.jar
+    set -eu; \
+    for attempt in 1 2 3 4 5; do \
+        echo "Maven dependency download attempt ${attempt}/5"; \
+        if mvn -B -ntp dependency:go-offline; then \
+            echo "Maven dependencies downloaded successfully."; \
+            exit 0; \
+        fi; \
+        if [ "$attempt" -lt 5 ]; then \
+            delay=$((attempt * 30)); \
+            echo "Maven download failed. Retrying in ${delay} seconds..."; \
+            sleep "$delay"; \
+        fi; \
+    done; \
+    echo "Maven dependency download failed after 5 attempts."; \
+    exit 1
+
+# Copy application sources
+COPY src ./src
+
+# Package application with retry
+RUN --mount=type=cache,target=/root/.m2 \
+    set -eu; \
+    for attempt in 1 2 3 4 5; do \
+        echo "Maven package attempt ${attempt}/5"; \
+        if mvn -B -ntp clean package -DskipTests; then \
+            cp target/*.jar /build/app.jar; \
+            echo "Application packaged successfully."; \
+            exit 0; \
+        fi; \
+        if [ "$attempt" -lt 5 ]; then \
+            delay=$((attempt * 30)); \
+            echo "Maven package failed. Retrying in ${delay} seconds..."; \
+            sleep "$delay"; \
+        fi; \
+    done; \
+    echo "Maven package failed after 5 attempts."; \
+    exit 1
 
 # ============================================================
 # Stage 2: RUNTIME - JRE only, no Maven, no sources, no JDK
@@ -33,16 +63,8 @@ COPY --from=build --chown=spring:spring /build/app.jar app.jar
 
 EXPOSE 8080
 
-# NO credentials in this image.
-# The datasource URL, username and password are injected at runtime:
-#   - Docker Compose : env_file: .env  (the .env file is NOT versioned)
-#   - Kubernetes     : ConfigMap + Secret
-# Spring Boot maps these variables automatically:
-#   SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME,
-#   SPRING_DATASOURCE_PASSWORD, SPRING_JPA_HIBERNATE_DDL_AUTO ...
-
-# Container-aware JVM memory settings; extra flags can be passed via JAVA_OPTS
+# Database configuration is injected at runtime
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0"
 
-# sh -c + exec lets JAVA_OPTS expand while keeping java as PID 1 (clean SIGTERM handling)
+# Keep Java as PID 1 for clean SIGTERM handling
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
