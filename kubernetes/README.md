@@ -211,6 +211,65 @@ kubectl exec -n uniflow postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d "$POSTG
 > PostgreSQL garde l'ancien mot de passe (il n'est lu qu'à l'initialisation d'une base vide).
 > Pour repartir de zéro : supprimer le PVC, puis le pod.
 
+## Scaling de l'API
+
+L'API (`uniflow-backend`) tourne **en permanence avec 2 réplicas** (`spec.replicas: 2` dans `app/deployment.yaml`).
+Le Service `uniflow-backend` répartit le trafic entre les Pods **Ready** uniquement : un Pod qui démarre ou qui s'arrête
+n'en reçoit pas.
+
+```bash
+# Augmenter (ou réduire) le nombre de réplicas
+kubectl scale deployment/uniflow-backend -n uniflow --replicas=3
+kubectl rollout status deployment/uniflow-backend -n uniflow --timeout=180s
+kubectl get pods -n uniflow -l app=uniflow-backend -o wide            # 3 Pods, READY 1/1
+
+# Vérifier que le Service voit les 3 Pods (une adresse IP par Pod Ready)
+kubectl get endpointslices -n uniflow -l kubernetes.io/service-name=uniflow-backend
+kubectl describe service uniflow-backend -n uniflow | grep Endpoints
+
+# Le nouveau Pod ne doit montrer ni erreur Flyway ni erreur de connexion
+kubectl logs -n uniflow <pod> | grep -E "Flyway|HikariPool|Started|ERROR"
+```
+
+**Test de résilience.** Envoyer du trafic par le front (parcours réel), puis supprimer un seul Pod de l'API :
+
+```bash
+kubectl port-forward -n uniflow svc/uniflow-frontend 8081:80          # terminal 1
+while true; do curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8081/api/formations; sleep 0.5; done   # terminal 2
+kubectl delete pod <un pod uniflow-backend> -n uniflow               # terminal 3
+kubectl get pods -n uniflow -l app=uniflow-backend -w                 # un nouveau Pod est recréé automatiquement
+```
+
+Le Pod supprimé disparaît des endpoints immédiatement ; son remplaçant y apparaît en `ready=false`,
+puis en `ready=true` seulement une fois prêt (environ 35 s ici). Les requêtes continuent d'aboutir sur les autres Pods.
+
+**Retour à l'état nominal.** L'état du cluster doit correspondre au manifeste :
+
+```bash
+kubectl apply -f kubernetes/app/deployment.yaml      # ou : kubectl scale ... --replicas=2
+kubectl get deployment uniflow-backend -n uniflow    # READY 2/2
+```
+
+> `kubectl scale` ne modifie que le cluster : au prochain `kubectl apply`, le nombre de réplicas du manifeste s'applique de nouveau.
+
+**Démonstration automatisée** (3 réplicas, suppression d'un Pod sous trafic, retour à 2) :
+
+```bash
+sh scripts/k8s-scaling-demo.sh                 # pauses entre les étapes (Entrée pour continuer)
+PAUSE=0 PORT=8082 DUREE=60 sh scripts/k8s-scaling-demo.sh
+```
+
+Le script ne supprime qu'un seul Pod portant le label `app=uniflow-backend`. Preuves d'exécution : `docs/evidence/IP-65/`.
+
+**Points d'attention avec plusieurs réplicas**
+
+| Point | Constat |
+|---|---|
+| Flyway | Chaque réplica lance Flyway au démarrage. Flyway pose un verrou PostgreSQL (advisory lock) : un seul applique les migrations, les autres attendent puis constatent `Schema "public" is up to date` |
+| Pool de connexions | Hikari ouvre jusqu'à 10 connexions par réplica (valeur par défaut) : 3 réplicas = 30 connexions, pour `max_connections` = 100 (défaut PostgreSQL). Au-delà d'environ 9 réplicas, ajuster `spring.datasource.hikari.maximum-pool-size` ou `max_connections` |
+| Ressources | Chaque réplica demande 100m de CPU et 384Mi de mémoire (limite 768Mi). Avec `--memory=4096`, 3 réplicas plus PostgreSQL et le front tiennent ; vérifier avec `kubectl describe node minikube` (section *Allocated resources*). Un Pod qui ne trouve pas de place reste `Pending` |
+| Disponibilité | Les sondes actuelles sont de type TCP : un Pod est jugé prêt dès que le port 8080 est ouvert. Les sondes HTTP (`/actuator/health/readiness`) relèvent d'IP-64 |
+
 ## Arrêt et nettoyage
 
 ```bash
