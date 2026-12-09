@@ -1,0 +1,96 @@
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 10-listen-on-ipv6-by-default.sh: info: /etc/nginx/conf.d/default.conf differs from the packaged version
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 20-envsubst-on-templates.sh: Running envsubst on /etc/nginx/templates/default.conf.template to /etc/nginx/conf.d/default.conf
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] /docker-entrypoint.sh: Configuration complete; ready for start up
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: using the "epoll" event method
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: nginx/1.30.8
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0)
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: OS: Linux 6.6.87.2-microsoft-standard-WSL2
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker processes
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 36
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 37
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 38
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 39
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 40
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 41
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 42
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 43
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 44
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 45
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 46
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 47
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 48
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 49
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 50
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 51
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 52
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 53
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 54
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 55
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 56
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 57
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 58
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 59
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 60
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 61
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 62
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 63
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 64
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 65
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 66
+[pod/uniflow-frontend-6f68749988-jhtd6/uniflow-frontend] 2026/12/09 09:30:58 [notice] 1#1: start worker process 67
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 10-listen-on-ipv6-by-default.sh: info: /etc/nginx/conf.d/default.conf differs from the packaged version
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 20-envsubst-on-templates.sh: Running envsubst on /etc/nginx/templates/default.conf.template to /etc/nginx/conf.d/default.conf
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] /docker-entrypoint.sh: Configuration complete; ready for start up
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: using the "epoll" event method
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: nginx/1.30.8
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0)
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: OS: Linux 6.6.87.2-microsoft-standard-WSL2
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker processes
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 35
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 36
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 37
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 38
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 39
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 40
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 41
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 42
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 43
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 44
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 45
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 46
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 47
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 48
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 49
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 50
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 51
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 52
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 53
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 54
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 55
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 56
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 57
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 58
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 59
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 60
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 61
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 62
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 63
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 64
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 65
+[pod/uniflow-frontend-6f68749988-mlk69/uniflow-frontend] 2026/12/09 09:31:01 [notice] 1#1: start worker process 66

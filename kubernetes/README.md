@@ -268,7 +268,7 @@ Le script ne supprime qu'un seul Pod portant le label `app=uniflow-backend`. Pre
 | Flyway | Chaque réplica lance Flyway au démarrage. Flyway pose un verrou PostgreSQL (advisory lock) : un seul applique les migrations, les autres attendent puis constatent `Schema "public" is up to date` |
 | Pool de connexions | Hikari ouvre jusqu'à 10 connexions par réplica (valeur par défaut) : 3 réplicas = 30 connexions, pour `max_connections` = 100 (défaut PostgreSQL). Au-delà d'environ 9 réplicas, ajuster `spring.datasource.hikari.maximum-pool-size` ou `max_connections` |
 | Ressources | Chaque réplica demande 100m de CPU et 384Mi de mémoire (limite 768Mi). Avec `--memory=4096`, 3 réplicas plus PostgreSQL et le front tiennent ; vérifier avec `kubectl describe node minikube` (section *Allocated resources*). Un Pod qui ne trouve pas de place reste `Pending` |
-| Disponibilité | Les sondes actuelles sont de type TCP : un Pod est jugé prêt dès que le port 8080 est ouvert. Les sondes HTTP (`/actuator/health/readiness`) relèvent d'IP-64 |
+| Disponibilité | Backend : sondes HTTP (`/actuator/health/liveness` et `/actuator/health/readiness`). Frontend : sonde HTTP (`/healthz`). PostgreSQL : sondes exec basées sur `pg_isready`. |
 
 ## Arrêt et nettoyage
 
@@ -281,6 +281,9 @@ minikube delete                       # supprime le cluster
 ## Problèmes fréquents
 
 Guide complet avec pannes simulées : [DEPANNAGE.md](DEPANNAGE.md).
+
+
+Guide de monitoring : [MONITORING.md](MONITORING.md).
 
 
 | Symptôme | Cause | Solution |
