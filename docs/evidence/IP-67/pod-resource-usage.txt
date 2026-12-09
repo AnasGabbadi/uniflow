@@ -1,0 +1,6 @@
+NAME                                CPU(cores)   MEMORY(bytes)
+postgres-0                          4m           64Mi
+uniflow-backend-6c56558777-lvtvf    4m           325Mi
+uniflow-backend-6c56558777-w8q48    3m           310Mi
+uniflow-frontend-6f68749988-jhtd6   1m           24Mi
+uniflow-frontend-6f68749988-mlk69   1m           24Mi

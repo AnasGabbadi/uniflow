@@ -1,0 +1,100 @@
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend]   .   ____          _            __ _ _
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend]  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend]  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend]   '  |____| .__|_| |_|_| |_\__, | / / / /
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend]  =========|_|==============|___/=/_/_/_/
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend]
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend]  :: Spring Boot ::                (v4.1.2)
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend]
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:30:55.792Z  INFO 1 --- [uniflow] [           main] com.isga.uniflow.UniflowApplication      : Starting UniflowApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by spring in /app)
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:30:55.796Z  INFO 1 --- [uniflow] [           main] com.isga.uniflow.UniflowApplication      : No active profile set, falling back to 1 default profile: "default"
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:00.713Z  INFO 1 --- [uniflow] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:00.910Z  INFO 1 --- [uniflow] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 117 ms. Found 3 JPA repository interfaces.
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:04.789Z  INFO 1 --- [uniflow] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:04.809Z  INFO 1 --- [uniflow] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:04.810Z  INFO 1 --- [uniflow] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:05.004Z  INFO 1 --- [uniflow] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 8812 ms
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:07.391Z  INFO 1 --- [uniflow] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:08.498Z  INFO 1 --- [uniflow] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@35e07e19
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:08.498Z  INFO 1 --- [uniflow] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:08.519Z  INFO 1 --- [uniflow] [           main] org.flywaydb.core.FlywayExecutor         : Database: [JDBC URL REDACTED] (PostgreSQL 16.16)
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:09.188Z  INFO 1 --- [uniflow] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.286s)
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:09.203Z  INFO 1 --- [uniflow] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:09.289Z  INFO 1 --- [uniflow] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:09.636Z  INFO 1 --- [uniflow] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:09.833Z  INFO 1 --- [uniflow] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.13.Final
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:10.603Z  INFO 1 --- [uniflow] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:10.698Z  INFO 1 --- [uniflow] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Database JDBC URL [[JDBC URL REDACTED]]
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Database driver: PostgreSQL JDBC Driver
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Database dialect: PostgreSQLDialect
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Database version: 16.16
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Default catalog/schema: uniflow/public
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Autocommit mode: undefined/unknown
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	JDBC fetch size: none
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Pool: DataSourceConnectionProvider
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Minimum pool size: undefined/unknown
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 	Maximum pool size: undefined/unknown
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:11.821Z  INFO 1 --- [uniflow] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:11.891Z  INFO 1 --- [uniflow] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:12.023Z  INFO 1 --- [uniflow] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:16.392Z  INFO 1 --- [uniflow] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:16.603Z  INFO 1 --- [uniflow] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:16.611Z  INFO 1 --- [uniflow] [           main] com.isga.uniflow.UniflowApplication      : Started UniflowApplication in 21.877 seconds (process running for 23.199)
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:16.998Z  WARN 1 --- [uniflow] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:16.998Z  WARN 1 --- [uniflow] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:20.228Z  INFO 1 --- [uniflow] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:20.228Z  INFO 1 --- [uniflow] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+[pod/uniflow-backend-6c56558777-lvtvf/uniflow-backend] 2026-12-09T09:31:20.229Z  INFO 1 --- [uniflow] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend]   .   ____          _            __ _ _
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend]  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend]  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend]   '  |____| .__|_| |_|_| |_\__, | / / / /
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend]  =========|_|==============|___/=/_/_/_/
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend]
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend]  :: Spring Boot ::                (v4.1.2)
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend]
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:30:55.791Z  INFO 1 --- [uniflow] [           main] com.isga.uniflow.UniflowApplication      : Starting UniflowApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by spring in /app)
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:30:55.793Z  INFO 1 --- [uniflow] [           main] com.isga.uniflow.UniflowApplication      : No active profile set, falling back to 1 default profile: "default"
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:00.714Z  INFO 1 --- [uniflow] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:00.992Z  INFO 1 --- [uniflow] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 202 ms. Found 3 JPA repository interfaces.
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:04.789Z  INFO 1 --- [uniflow] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:04.812Z  INFO 1 --- [uniflow] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:04.812Z  INFO 1 --- [uniflow] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:05.004Z  INFO 1 --- [uniflow] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 8896 ms
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:07.504Z  INFO 1 --- [uniflow] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:08.498Z  INFO 1 --- [uniflow] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@20dd5870
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:08.499Z  INFO 1 --- [uniflow] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:08.519Z  INFO 1 --- [uniflow] [           main] org.flywaydb.core.FlywayExecutor         : Database: [JDBC URL REDACTED] (PostgreSQL 16.16)
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:09.194Z  INFO 1 --- [uniflow] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.289s)
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:10.207Z  INFO 1 --- [uniflow] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 3
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:10.209Z  INFO 1 --- [uniflow] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:10.328Z  INFO 1 --- [uniflow] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:10.429Z  INFO 1 --- [uniflow] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.13.Final
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:11.014Z  INFO 1 --- [uniflow] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:11.128Z  INFO 1 --- [uniflow] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Database JDBC URL [[JDBC URL REDACTED]]
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Database driver: PostgreSQL JDBC Driver
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Database dialect: PostgreSQLDialect
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Database version: 16.16
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Default catalog/schema: uniflow/public
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Autocommit mode: undefined/unknown
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	JDBC fetch size: none
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Pool: DataSourceConnectionProvider
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Minimum pool size: undefined/unknown
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 	Maximum pool size: undefined/unknown
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:12.032Z  INFO 1 --- [uniflow] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:12.113Z  INFO 1 --- [uniflow] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:12.316Z  INFO 1 --- [uniflow] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:16.386Z  INFO 1 --- [uniflow] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:16.603Z  INFO 1 --- [uniflow] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:16.611Z  INFO 1 --- [uniflow] [           main] com.isga.uniflow.UniflowApplication      : Started UniflowApplication in 21.876 seconds (process running for 23.198)
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:17.000Z  WARN 1 --- [uniflow] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:17.000Z  WARN 1 --- [uniflow] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:20.783Z  INFO 1 --- [uniflow] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:20.783Z  INFO 1 --- [uniflow] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+[pod/uniflow-backend-6c56558777-w8q48/uniflow-backend] 2026-12-09T09:31:20.784Z  INFO 1 --- [uniflow] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
