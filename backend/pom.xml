@@ -29,11 +29,12 @@
 	<properties>
 		<java.version>21</java.version>
 		<sonar.coverage.exclusions>
-		**/*Application.java,
-		**/model/**,
-		**/config/**,
-		**/dto/**
-	</sonar.coverage.exclusions>
+			**/*Application.java,
+			**/model/**,
+			**/config/**,
+			**/dto/**
+		</sonar.coverage.exclusions>
+		<tomcat.version>11.0.29</tomcat.version>
 	</properties>
 	<dependencies>
 		<dependency>
