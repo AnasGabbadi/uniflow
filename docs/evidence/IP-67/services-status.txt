@@ -1,0 +1,4 @@
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+postgres           ClusterIP   None            <none>        5432/TCP       35h   app=postgres
+uniflow-backend    ClusterIP   10.101.100.77   <none>        8080/TCP       35h   app=uniflow-backend
+uniflow-frontend   NodePort    10.96.145.92    <none>        80:32107/TCP   35h   app=uniflow-frontend

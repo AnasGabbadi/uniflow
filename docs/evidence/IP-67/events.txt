@@ -1,0 +1,263 @@
+LAST SEEN   TYPE      REASON                  OBJECT                                     MESSAGE
+35h         Normal    SuccessfulCreate        statefulset/postgres                       Create Claim donnees-postgres-0 Pod postgres-0 in StatefulSet postgres success
+35h         Normal    Provisioning            persistentvolumeclaim/donnees-postgres-0   External provisioner is provisioning volume for claim "uniflow/donnees-postgres-0"
+35h         Normal    ProvisioningSucceeded   persistentvolumeclaim/donnees-postgres-0   Successfully provisioned volume pvc-784c88b0-80da-493d-a1c3-4d8930ea9a7e
+35h         Warning   FailedScheduling        pod/postgres-0                             0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+35h         Normal    Scheduled               pod/postgres-0                             Successfully assigned uniflow/postgres-0 to minikube
+35h         Normal    ExternalProvisioning    persistentvolumeclaim/donnees-postgres-0   Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+35h         Normal    SuccessfulCreate        statefulset/postgres                       Create Pod postgres-0 in StatefulSet postgres successful
+35h         Normal    Pulling                 pod/postgres-0                             Pulling image "postgres:16-alpine"
+35h         Normal    Created                 pod/postgres-0                             Container created
+35h         Normal    Started                 pod/postgres-0                             Container started
+35h         Normal    Pulled                  pod/postgres-0                             Successfully pulled image "postgres:16-alpine" in 17.383s (17.383s including waiting). Image size: 116258586 bytes.
+35h         Normal    Pulling                 pod/uniflow-backend-6c56558777-xm6cb       Pulling image "busybox:1.36"
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled up replica set uniflow-backend-6c56558777 from 0 to 2
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-6c56558777      Created pod: uniflow-backend-6c56558777-5xvns
+35h         Normal    Scheduled               pod/uniflow-backend-6c56558777-5xvns       Successfully assigned uniflow/uniflow-backend-6c56558777-5xvns to minikube
+35h         Normal    Pulling                 pod/uniflow-backend-6c56558777-5xvns       Pulling image "busybox:1.36"
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-6c56558777      Created pod: uniflow-backend-6c56558777-xm6cb
+35h         Normal    Scheduled               pod/uniflow-backend-6c56558777-xm6cb       Successfully assigned uniflow/uniflow-backend-6c56558777-xm6cb to minikube
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-xm6cb       Container started
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-xm6cb       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-xm6cb       Successfully pulled image "busybox:1.36" in 3.479s (3.479s including waiting). Image size: 2217006 bytes.
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-xm6cb       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-xm6cb       Container image "uniflow:latest" already present on machine and can be accessed by the pod
+35h         Warning   Unhealthy               pod/uniflow-backend-6c56558777-xm6cb       Startup probe failed: Get "http://10.244.0.5:8080/actuator/health/liveness": dial tcp 10.244.0.5:8080: connect: connection refused
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-5xvns       Container started
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-5xvns       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-5xvns       Successfully pulled image "busybox:1.36" in 924ms (4.401s including waiting). Image size: 2217006 bytes.
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-xm6cb       Container started
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-5xvns       Container image "uniflow:latest" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-5xvns       Container created
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-5xvns       Container started
+35h         Warning   Unhealthy               pod/uniflow-backend-6c56558777-5xvns       Startup probe failed: Get "http://10.244.0.4:8080/actuator/health/liveness": dial tcp 10.244.0.4:8080: connect: connection refused
+35h         Normal    Pulled                  pod/uniflow-frontend-6f68749988-mlk69      Container image "uniflow-frontend:latest" already present on machine and can be accessed by the pod
+35h         Normal    Pulled                  pod/uniflow-frontend-6f68749988-jhtd6      Container image "uniflow-frontend:latest" already present on machine and can be accessed by the pod
+35h         Normal    ScalingReplicaSet       deployment/uniflow-frontend                Scaled up replica set uniflow-frontend-6f68749988 from 0 to 2
+35h         Normal    SuccessfulCreate        replicaset/uniflow-frontend-6f68749988     Created pod: uniflow-frontend-6f68749988-jhtd6
+35h         Normal    Scheduled               pod/uniflow-frontend-6f68749988-mlk69      Successfully assigned uniflow/uniflow-frontend-6f68749988-mlk69 to minikube
+35h         Normal    SuccessfulCreate        replicaset/uniflow-frontend-6f68749988     Created pod: uniflow-frontend-6f68749988-mlk69
+35h         Normal    Scheduled               pod/uniflow-frontend-6f68749988-jhtd6      Successfully assigned uniflow/uniflow-frontend-6f68749988-jhtd6 to minikube
+35h         Normal    Created                 pod/uniflow-frontend-6f68749988-jhtd6      Container created
+35h         Normal    Created                 pod/uniflow-frontend-6f68749988-mlk69      Container created
+35h         Normal    Started                 pod/uniflow-frontend-6f68749988-jhtd6      Container started
+35h         Normal    Started                 pod/uniflow-frontend-6f68749988-mlk69      Container started
+35h         Normal    Scheduled               pod/uniflow-backend-84869d956f-4q4zz       Successfully assigned uniflow/uniflow-backend-84869d956f-4q4zz to minikube
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled up replica set uniflow-backend-84869d956f from 0 to 1
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-84869d956f      Created pod: uniflow-backend-84869d956f-4q4zz
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-4q4zz       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-4q4zz       Container created
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-4q4zz       Container started
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-4q4zz       Container started
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-4q4zz       Container image "uniflow:ip66-v1" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-4q4zz       Container created
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-4q4zz       Startup probe failed: Get "http://10.244.0.8:8080/actuator/health/liveness": dial tcp 10.244.0.8:8080: connect: connection refused
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-qm4j4       Container created
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-84869d956f      Created pod: uniflow-backend-84869d956f-qm4j4
+35h         Normal    Scheduled               pod/uniflow-backend-84869d956f-qm4j4       Successfully assigned uniflow/uniflow-backend-84869d956f-qm4j4 to minikube
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-qm4j4       Container started
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-6c56558777      Deleted pod: uniflow-backend-6c56558777-5xvns
+35h         Normal    Killing                 pod/uniflow-backend-6c56558777-5xvns       Stopping container uniflow-backend
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled up replica set uniflow-backend-84869d956f from 1 to 2
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-qm4j4       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled down replica set uniflow-backend-6c56558777 from 2 to 1
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-qm4j4       Container started
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-qm4j4       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-qm4j4       Container image "uniflow:ip66-v1" already present on machine and can be accessed by the pod
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-qm4j4       Startup probe failed: Get "http://10.244.0.9:8080/actuator/health/liveness": dial tcp 10.244.0.9:8080: connect: connection refused
+35h         Normal    Killing                 pod/uniflow-backend-6c56558777-xm6cb       Stopping container uniflow-backend
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled down replica set uniflow-backend-6c56558777 from 1 to 0
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-6c56558777      Deleted pod: uniflow-backend-6c56558777-xm6cb
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled up replica set uniflow-backend-58456f5f86 from 0 to 1
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-58456f5f86      Created pod: uniflow-backend-58456f5f86-c4sjt
+35h         Normal    Scheduled               pod/uniflow-backend-58456f5f86-c4sjt       Successfully assigned uniflow/uniflow-backend-58456f5f86-c4sjt to minikube
+35h         Normal    Pulled                  pod/uniflow-backend-58456f5f86-c4sjt       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-58456f5f86-c4sjt       Container created
+35h         Normal    Started                 pod/uniflow-backend-58456f5f86-c4sjt       Container started
+35h         Normal    Pulled                  pod/uniflow-backend-58456f5f86-c4sjt       Container image "uniflow:ip66-v2" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-58456f5f86-c4sjt       Container created
+35h         Normal    Started                 pod/uniflow-backend-58456f5f86-c4sjt       Container started
+35h         Warning   Unhealthy               pod/uniflow-backend-58456f5f86-c4sjt       Startup probe failed: Get "http://10.244.0.10:8080/actuator/health/liveness": dial tcp 10.244.0.10:8080: connect: connection refused
+35h         Normal    Killing                 pod/uniflow-backend-84869d956f-qm4j4       Stopping container uniflow-backend
+35h         Normal    Created                 pod/uniflow-backend-58456f5f86-ftxkr       Container created
+35h         Normal    Scheduled               pod/uniflow-backend-58456f5f86-ftxkr       Successfully assigned uniflow/uniflow-backend-58456f5f86-ftxkr to minikube
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled up replica set uniflow-backend-58456f5f86 from 1 to 2
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled down replica set uniflow-backend-84869d956f from 2 to 1
+35h         Normal    Pulled                  pod/uniflow-backend-58456f5f86-ftxkr       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-58456f5f86-ftxkr       Container started
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-84869d956f      Deleted pod: uniflow-backend-84869d956f-qm4j4
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-58456f5f86      Created pod: uniflow-backend-58456f5f86-ftxkr
+35h         Normal    Created                 pod/uniflow-backend-58456f5f86-ftxkr       Container created
+35h         Normal    Started                 pod/uniflow-backend-58456f5f86-ftxkr       Container started
+35h         Normal    Pulled                  pod/uniflow-backend-58456f5f86-ftxkr       Container image "uniflow:ip66-v2" already present on machine and can be accessed by the pod
+35h         Warning   Unhealthy               pod/uniflow-backend-58456f5f86-ftxkr       Startup probe failed: Get "http://10.244.0.11:8080/actuator/health/liveness": dial tcp 10.244.0.11:8080: connect: connection refused
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 Scaled down replica set uniflow-backend-84869d956f from 1 to 0
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-84869d956f      Deleted pod: uniflow-backend-84869d956f-4q4zz
+35h         Normal    Killing                 pod/uniflow-backend-84869d956f-4q4zz       Stopping container uniflow-backend
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-4q4zz       Readiness probe failed: Get "http://10.244.0.8:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-bgx65       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-bgx65       Container created
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-bgx65       Container started
+35h         Normal    Scheduled               pod/uniflow-backend-84869d956f-bgx65       Successfully assigned uniflow/uniflow-backend-84869d956f-bgx65 to minikube
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-84869d956f      Created pod: uniflow-backend-84869d956f-bgx65
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-bgx65       Container image "uniflow:ip66-v1" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-bgx65       Container created
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-bgx65       Container started
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-bgx65       Startup probe failed: Get "http://10.244.0.12:8080/actuator/health/liveness": dial tcp 10.244.0.12:8080: connect: connection refused
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-8knp2       Container created
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-58456f5f86      Deleted pod: uniflow-backend-58456f5f86-ftxkr
+35h         Normal    Killing                 pod/uniflow-backend-58456f5f86-ftxkr       Stopping container uniflow-backend
+35h         Normal    ScalingReplicaSet       deployment/uniflow-backend                 (combined from similar events): Scaled up replica set uniflow-backend-84869d956f from 1 to 2
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-8knp2       Container started
+35h         Normal    Scheduled               pod/uniflow-backend-84869d956f-8knp2       Successfully assigned uniflow/uniflow-backend-84869d956f-8knp2 to minikube
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-8knp2       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-84869d956f      Created pod: uniflow-backend-84869d956f-8knp2
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-8knp2       Container image "uniflow:ip66-v1" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-8knp2       Container started
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-8knp2       Container created
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-8knp2       Startup probe failed: Get "http://10.244.0.13:8080/actuator/health/liveness": dial tcp 10.244.0.13:8080: connect: connection refused
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-58456f5f86      Deleted pod: uniflow-backend-58456f5f86-c4sjt
+35h         Warning   Unhealthy               pod/uniflow-backend-58456f5f86-c4sjt       Readiness probe failed: Get "http://10.244.0.10:8080/actuator/health/readiness": dial tcp 10.244.0.10:8080: connect: connection refused
+35h         Normal    Killing                 pod/uniflow-backend-58456f5f86-c4sjt       Stopping container uniflow-backend
+35h         Normal    Scheduled               pod/uniflow-backend-6c56558777-nd5ck       Successfully assigned uniflow/uniflow-backend-6c56558777-nd5ck to minikube
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-6c56558777      Created pod: uniflow-backend-6c56558777-nd5ck
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-nd5ck       Container started
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-nd5ck       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-nd5ck       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-nd5ck       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-nd5ck       Container image "uniflow:latest" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-nd5ck       Container started
+35h         Warning   Unhealthy               pod/uniflow-backend-6c56558777-nd5ck       Startup probe failed: Get "http://10.244.0.14:8080/actuator/health/liveness": dial tcp 10.244.0.14:8080: connect: connection refused
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-q78td       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-84869d956f      Deleted pod: uniflow-backend-84869d956f-8knp2
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-q78td       Container created
+35h         Normal    Scheduled               pod/uniflow-backend-6c56558777-q78td       Successfully assigned uniflow/uniflow-backend-6c56558777-q78td to minikube
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-q78td       Container started
+35h         Normal    Killing                 pod/uniflow-backend-84869d956f-8knp2       Stopping container uniflow-backend
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-6c56558777      Created pod: uniflow-backend-6c56558777-q78td
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-q78td       Container image "uniflow:latest" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-q78td       Container started
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-q78td       Container created
+35h         Warning   Unhealthy               pod/uniflow-backend-6c56558777-q78td       Startup probe failed: Get "http://10.244.0.15:8080/actuator/health/liveness": dial tcp 10.244.0.15:8080: connect: connection refused
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-84869d956f      Deleted pod: uniflow-backend-84869d956f-bgx65
+35h         Normal    Killing                 pod/uniflow-backend-84869d956f-bgx65       Stopping container uniflow-backend
+35h         Normal    Scheduled               pod/uniflow-backend-84869d956f-wxld8       Successfully assigned uniflow/uniflow-backend-84869d956f-wxld8 to minikube
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-wxld8       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-wxld8       Container created
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-wxld8       Container started
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-84869d956f      Created pod: uniflow-backend-84869d956f-wxld8
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-wxld8       Container image "uniflow:ip66-v1" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-wxld8       Container started
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-wxld8       Container created
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-wxld8       Startup probe failed: Get "http://10.244.0.16:8080/actuator/health/liveness": dial tcp 10.244.0.16:8080: connect: connection refused
+35h         Normal    Scheduled               pod/uniflow-backend-84869d956f-fz7pz       Successfully assigned uniflow/uniflow-backend-84869d956f-fz7pz to minikube
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-84869d956f      Created pod: uniflow-backend-84869d956f-fz7pz
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-6c56558777      Deleted pod: uniflow-backend-6c56558777-nd5ck
+35h         Normal    Killing                 pod/uniflow-backend-6c56558777-nd5ck       Stopping container uniflow-backend
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-fz7pz       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-fz7pz       Container created
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-fz7pz       Container started
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-fz7pz       Container image "uniflow:ip66-v1" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-fz7pz       Container started
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-fz7pz       Container created
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-fz7pz       Startup probe failed: Get "http://10.244.0.17:8080/actuator/health/liveness": dial tcp 10.244.0.17:8080: connect: connection refused
+35h         Normal    Killing                 pod/uniflow-backend-6c56558777-q78td       Stopping container uniflow-backend
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-6c56558777      Deleted pod: uniflow-backend-6c56558777-q78td
+35h         Normal    Started                 pod/uniflow-backend-58456f5f86-n62cj       Container started
+35h         Normal    Scheduled               pod/uniflow-backend-58456f5f86-n62cj       Successfully assigned uniflow/uniflow-backend-58456f5f86-n62cj to minikube
+35h         Normal    Pulled                  pod/uniflow-backend-58456f5f86-n62cj       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-58456f5f86      Created pod: uniflow-backend-58456f5f86-n62cj
+35h         Normal    Created                 pod/uniflow-backend-58456f5f86-n62cj       Container created
+35h         Normal    Created                 pod/uniflow-backend-58456f5f86-n62cj       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-58456f5f86-n62cj       Container image "uniflow:ip66-v2" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-58456f5f86-n62cj       Container started
+35h         Warning   Unhealthy               pod/uniflow-backend-58456f5f86-n62cj       Startup probe failed: Get "http://10.244.0.18:8080/actuator/health/liveness": dial tcp 10.244.0.18:8080: connect: connection refused
+35h         Normal    Scheduled               pod/uniflow-backend-58456f5f86-t8n5d       Successfully assigned uniflow/uniflow-backend-58456f5f86-t8n5d to minikube
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-58456f5f86      Created pod: uniflow-backend-58456f5f86-t8n5d
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-84869d956f      Deleted pod: uniflow-backend-84869d956f-fz7pz
+35h         Normal    Started                 pod/uniflow-backend-58456f5f86-t8n5d       Container started
+35h         Normal    Pulled                  pod/uniflow-backend-58456f5f86-t8n5d       Container image "uniflow:ip66-v2" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-58456f5f86-t8n5d       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-58456f5f86-t8n5d       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-58456f5f86-t8n5d       Container created
+35h         Normal    Started                 pod/uniflow-backend-58456f5f86-t8n5d       Container started
+35h         Normal    Killing                 pod/uniflow-backend-84869d956f-fz7pz       Stopping container uniflow-backend
+35h         Warning   Unhealthy               pod/uniflow-backend-58456f5f86-t8n5d       Startup probe failed: Get "http://10.244.0.19:8080/actuator/health/liveness": dial tcp 10.244.0.19:8080: connect: connection refused
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-84869d956f      Deleted pod: uniflow-backend-84869d956f-wxld8
+35h         Normal    Killing                 pod/uniflow-backend-84869d956f-wxld8       Stopping container uniflow-backend
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-2j4t6       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-2j4t6       Container image "uniflow:ip66-v1" already present on machine and can be accessed by the pod
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-84869d956f      Created pod: uniflow-backend-84869d956f-2j4t6
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-2j4t6       Container started
+35h         Normal    Scheduled               pod/uniflow-backend-84869d956f-2j4t6       Successfully assigned uniflow/uniflow-backend-84869d956f-2j4t6 to minikube
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-2j4t6       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-2j4t6       Container started
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-2j4t6       Container created
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-2j4t6       Startup probe failed: Get "http://10.244.0.20:8080/actuator/health/liveness": dial tcp 10.244.0.20:8080: connect: connection refused
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-58456f5f86      Deleted pod: uniflow-backend-58456f5f86-t8n5d
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-84869d956f      Created pod: uniflow-backend-84869d956f-2r5dj
+35h         Normal    Scheduled               pod/uniflow-backend-84869d956f-2r5dj       Successfully assigned uniflow/uniflow-backend-84869d956f-2r5dj to minikube
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-2r5dj       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Killing                 pod/uniflow-backend-58456f5f86-t8n5d       Stopping container uniflow-backend
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-2r5dj       Container created
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-2r5dj       Container started
+35h         Normal    Started                 pod/uniflow-backend-84869d956f-2r5dj       Container started
+35h         Normal    Pulled                  pod/uniflow-backend-84869d956f-2r5dj       Container image "uniflow:ip66-v1" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-84869d956f-2r5dj       Container created
+35h         Warning   Unhealthy               pod/uniflow-backend-84869d956f-2r5dj       Startup probe failed: Get "http://10.244.0.21:8080/actuator/health/liveness": dial tcp 10.244.0.21:8080: connect: connection refused
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-58456f5f86      Deleted pod: uniflow-backend-58456f5f86-n62cj
+35h         Normal    Killing                 pod/uniflow-backend-58456f5f86-n62cj       Stopping container uniflow-backend
+35h         Normal    Scheduled               pod/uniflow-backend-6c56558777-lvtvf       Successfully assigned uniflow/uniflow-backend-6c56558777-lvtvf to minikube
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-6c56558777      Created pod: uniflow-backend-6c56558777-lvtvf
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-lvtvf       Container started
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-lvtvf       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-lvtvf       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-lvtvf       Container started
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-lvtvf       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-lvtvf       Container image "uniflow:latest" already present on machine and can be accessed by the pod
+35h         Warning   Unhealthy               pod/uniflow-backend-6c56558777-lvtvf       Startup probe failed: Get "http://10.244.0.22:8080/actuator/health/liveness": dial tcp 10.244.0.22:8080: connect: connection refused
+35h         Normal    Scheduled               pod/uniflow-backend-6c56558777-w8q48       Successfully assigned uniflow/uniflow-backend-6c56558777-w8q48 to minikube
+35h         Normal    Killing                 pod/uniflow-backend-84869d956f-2j4t6       Stopping container uniflow-backend
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-w8q48       Container started
+35h         Normal    SuccessfulCreate        replicaset/uniflow-backend-6c56558777      Created pod: uniflow-backend-6c56558777-w8q48
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-w8q48       Container created
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-w8q48       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-84869d956f      Deleted pod: uniflow-backend-84869d956f-2j4t6
+35h         Normal    Started                 pod/uniflow-backend-6c56558777-w8q48       Container started
+35h         Normal    Pulled                  pod/uniflow-backend-6c56558777-w8q48       Container image "uniflow:latest" already present on machine and can be accessed by the pod
+35h         Normal    Created                 pod/uniflow-backend-6c56558777-w8q48       Container created
+35h         Warning   Unhealthy               pod/uniflow-backend-6c56558777-w8q48       Startup probe failed: Get "http://10.244.0.23:8080/actuator/health/liveness": dial tcp 10.244.0.23:8080: connect: connection refused
+35h         Normal    Killing                 pod/uniflow-backend-84869d956f-2r5dj       Stopping container uniflow-backend
+35h         Normal    SuccessfulDelete        replicaset/uniflow-backend-84869d956f      Deleted pod: uniflow-backend-84869d956f-2r5dj
+10m         Normal    SandboxChanged          pod/postgres-0                             Pod sandbox changed, it will be killed and re-created.
+10m         Normal    SandboxChanged          pod/uniflow-backend-6c56558777-w8q48       Pod sandbox changed, it will be killed and re-created.
+10m         Normal    SandboxChanged          pod/uniflow-backend-6c56558777-lvtvf       Pod sandbox changed, it will be killed and re-created.
+10m         Normal    Started                 pod/postgres-0                             Container started
+10m         Normal    Started                 pod/uniflow-backend-6c56558777-lvtvf       Container started
+10m         Normal    Pulled                  pod/uniflow-backend-6c56558777-w8q48       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+10m         Normal    Started                 pod/uniflow-frontend-6f68749988-mlk69      Container started
+10m         Normal    Created                 pod/uniflow-frontend-6f68749988-mlk69      Container created
+10m         Normal    Pulled                  pod/uniflow-frontend-6f68749988-mlk69      Container image "uniflow-frontend:latest" already present on machine and can be accessed by the pod
+10m         Normal    Created                 pod/uniflow-backend-6c56558777-lvtvf       Container created
+10m         Normal    Created                 pod/postgres-0                             Container created
+10m         Normal    SandboxChanged          pod/uniflow-frontend-6f68749988-mlk69      Pod sandbox changed, it will be killed and re-created.
+10m         Normal    Pulled                  pod/postgres-0                             Container image "postgres:16-alpine" already present on machine and can be accessed by the pod
+10m         Normal    SandboxChanged          pod/uniflow-frontend-6f68749988-jhtd6      Pod sandbox changed, it will be killed and re-created.
+10m         Normal    Pulled                  pod/uniflow-frontend-6f68749988-jhtd6      Container image "uniflow-frontend:latest" already present on machine and can be accessed by the pod
+10m         Normal    Created                 pod/uniflow-frontend-6f68749988-jhtd6      Container created
+10m         Normal    Started                 pod/uniflow-frontend-6f68749988-jhtd6      Container started
+10m         Normal    Pulled                  pod/uniflow-backend-6c56558777-lvtvf       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+10m         Normal    Created                 pod/uniflow-backend-6c56558777-w8q48       Container created
+10m         Normal    Started                 pod/uniflow-backend-6c56558777-w8q48       Container started
+10m         Warning   BackOff                 pod/uniflow-frontend-6f68749988-jhtd6      Back-off restarting failed container uniflow-frontend in pod uniflow-frontend-6f68749988-jhtd6_uniflow(ee910184-ce89-477a-8c97-c6b531cbb0d0)
+10m         Warning   Unhealthy               pod/uniflow-frontend-6f68749988-mlk69      Readiness probe failed: Get "http://10.244.0.3:8080/healthz": dial tcp 10.244.0.3:8080: connect: connection refused
+10m         Warning   BackOff                 pod/uniflow-frontend-6f68749988-mlk69      Back-off restarting failed container uniflow-frontend in pod uniflow-frontend-6f68749988-mlk69_uniflow(a8d3cd00-a539-4c2f-87a0-5cd91713f5da)
+10m         Warning   Unhealthy               pod/uniflow-frontend-6f68749988-jhtd6      Readiness probe failed: Get "http://10.244.0.2:8080/healthz": dial tcp 10.244.0.2:8080: connect: connection refused
+10m         Normal    Pulled                  pod/uniflow-backend-6c56558777-w8q48       Container image "uniflow:latest" already present on machine and can be accessed by the pod
+10m         Normal    Created                 pod/uniflow-backend-6c56558777-w8q48       Container created
+10m         Normal    Started                 pod/uniflow-backend-6c56558777-w8q48       Container started
+10m         Normal    Started                 pod/uniflow-backend-6c56558777-lvtvf       Container started
+10m         Normal    Created                 pod/uniflow-backend-6c56558777-lvtvf       Container created
+10m         Normal    Pulled                  pod/uniflow-backend-6c56558777-lvtvf       Container image "uniflow:latest" already present on machine and can be accessed by the pod
+9m53s       Warning   Unhealthy               pod/uniflow-backend-6c56558777-lvtvf       Startup probe failed: Get "http://10.244.0.7:8080/actuator/health/liveness": dial tcp 10.244.0.7:8080: connect: connection refused
+9m53s       Warning   Unhealthy               pod/uniflow-backend-6c56558777-w8q48       Startup probe failed: Get "http://10.244.0.6:8080/actuator/health/liveness": dial tcp 10.244.0.6:8080: connect: connection refused

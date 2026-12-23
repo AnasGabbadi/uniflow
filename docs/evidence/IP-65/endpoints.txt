@@ -1,0 +1,29 @@
+# IP-65 - Endpoints du Service uniflow-backend à 3 réplicas
+# 2026-12-07T19:38:53Z
+
+$ kubectl get endpointslices -n uniflow -l kubernetes.io/service-name=uniflow-backend -o wide
+NAME                    ADDRESSTYPE   PORTS   ENDPOINTS                          AGE
+uniflow-backend-fm2hk   IPv4          8080    10.244.0.5,10.244.0.6,10.244.0.7   2d7h
+
+$ kubectl get endpointslices ... -o jsonpath (adresse, pod, ready)
+10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true
+10.244.0.6	uniflow-backend-6765f85b7-4f2gr	ready=true
+10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true
+
+$ kubectl describe service uniflow-backend -n uniflow
+Name:                     uniflow-backend
+Namespace:                uniflow
+Labels:                   app=uniflow-backend
+Annotations:              <none>
+Selector:                 app=uniflow-backend
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.105.170.83
+IPs:                      10.105.170.83
+Port:                     http  8080/TCP
+TargetPort:               http/TCP
+Endpoints:                10.244.0.5:8080,10.244.0.6:8080,10.244.0.7:8080
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>

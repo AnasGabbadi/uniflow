@@ -1,0 +1,47 @@
+# IP-65 - Etape 1 : passage à 2 réplicas (manifeste)
+# 2026-12-07T19:37:45Z
+
+$ grep -n "replicas:" kubernetes/app/deployment.yaml
+10:  replicas: 2
+
+$ kubectl apply -f kubernetes/app/deployment.yaml
+deployment.apps/uniflow-backend configured
+
+$ kubectl rollout status deployment/uniflow-backend -n uniflow --timeout=180s
+Waiting for deployment "uniflow-backend" rollout to finish: 1 of 2 updated replicas are available...
+deployment "uniflow-backend" successfully rolled out
+
+$ kubectl get deployment uniflow-backend -n uniflow
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE
+uniflow-backend   2/2     2            2           2d7h
+
+$ kubectl get pods -n uniflow -l app=uniflow-backend -o wide
+NAME                              READY   STATUS    RESTARTS        AGE    IP           NODE       NOMINATED NODE   READINESS GATES
+uniflow-backend-6765f85b7-4f2gr   1/1     Running   0               24s    10.244.0.6   minikube   <none>           <none>
+uniflow-backend-6765f85b7-jkwqk   1/1     Running   1 (2m14s ago)   2d7h   10.244.0.5   minikube   <none>           <none>
+
+$ kubectl get endpointslices -n uniflow -l kubernetes.io/service-name=uniflow-backend
+NAME                    ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+uniflow-backend-fm2hk   IPv4          8080    10.244.0.5,10.244.0.6   2d7h
+
+## Etape 4 : retour à l'état nominal (manifeste, 2 réplicas) - 2026-12-07T19:41:04Z
+
+$ kubectl apply -f kubernetes/app/deployment.yaml
+deployment.apps/uniflow-backend configured
+$ kubectl rollout status deployment/uniflow-backend -n uniflow --timeout=180s
+deployment "uniflow-backend" successfully rolled out
+
+$ kubectl get deployment uniflow-backend -n uniflow
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE
+uniflow-backend   2/2     2            2           2d7h
+
+$ kubectl get pods -n uniflow -l app=uniflow-backend -o wide
+NAME                              READY   STATUS    RESTARTS        AGE     IP           NODE       NOMINATED NODE   READINESS GATES
+uniflow-backend-6765f85b7-jkwqk   1/1     Running   1 (5m12s ago)   2d7h    10.244.0.5   minikube   <none>           <none>
+uniflow-backend-6765f85b7-zw4w8   1/1     Running   0               2m48s   10.244.0.7   minikube   <none>           <none>
+
+$ kubectl get endpointslices -n uniflow -l kubernetes.io/service-name=uniflow-backend
+NAME                    ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+uniflow-backend-fm2hk   IPv4          8080    10.244.0.5,10.244.0.7   2d7h
+
+Manifeste : replicas: 2 / Cluster : spec.replicas=2, readyReplicas=2

@@ -1,0 +1,6 @@
+NAME                                READY   STATUS    RESTARTS      AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+postgres-0                          1/1     Running   1 (11m ago)   35h   10.244.0.4   minikube   <none>           <none>
+uniflow-backend-6c56558777-lvtvf    1/1     Running   1 (11m ago)   35h   10.244.0.7   minikube   <none>           <none>
+uniflow-backend-6c56558777-w8q48    1/1     Running   1 (11m ago)   35h   10.244.0.6   minikube   <none>           <none>
+uniflow-frontend-6f68749988-jhtd6   1/1     Running   3 (10m ago)   35h   10.244.0.2   minikube   <none>           <none>
+uniflow-frontend-6f68749988-mlk69   1/1     Running   3 (10m ago)   35h   10.244.0.3   minikube   <none>           <none>

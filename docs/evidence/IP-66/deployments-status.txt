@@ -1,0 +1,3 @@
+﻿NAME               READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS         IMAGES                    SELECTOR
+uniflow-backend    2/2     2            2           12m     uniflow-backend    uniflow:latest            app=uniflow-backend
+uniflow-frontend   2/2     2            2           9m32s   uniflow-frontend   uniflow-frontend:latest   app=uniflow-frontend

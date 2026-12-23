@@ -1,0 +1,65 @@
+﻿Name:                   uniflow-backend
+Namespace:              uniflow
+CreationTimestamp:      Mon, 07 Dec 2026 22:04:14 +0000
+Labels:                 app=uniflow-backend
+Annotations:            deployment.kubernetes.io/revision: 5
+Selector:               app=uniflow-backend
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        5
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+Pod Template:
+  Labels:  app=uniflow-backend
+  Init Containers:
+   attendre-postgres:
+    Image:      busybox:1.36
+    Port:       <none>
+    Host Port:  <none>
+    Command:
+      sh
+      -c
+      until nc -z postgres 5432; do echo 'en attente de postgres...'; sleep 2; done
+    Environment:  <none>
+    Mounts:       <none>
+  Containers:
+   uniflow-backend:
+    Image:      uniflow:latest
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      memory:  768Mi
+    Requests:
+      cpu:      100m
+      memory:   384Mi
+    Liveness:   http-get http://:http/actuator/health/liveness delay=0s timeout=3s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:http/actuator/health/readiness delay=0s timeout=3s period=5s #success=1 #failure=3
+    Startup:    http-get http://:http/actuator/health/liveness delay=0s timeout=1s period=5s #success=1 #failure=30
+    Environment:
+      DB_URL:       <set to the key 'DB_URL' of config map 'uniflow-config'>       Optional: false
+      SERVER_PORT:  <set to the key 'SERVER_PORT' of config map 'uniflow-config'>  Optional: false
+      DB_USERNAME:  <set to the key 'DB_USERNAME' in secret 'uniflow-db-secret'>   Optional: false
+      DB_PASSWORD:  <set to the key 'DB_PASSWORD' in secret 'uniflow-db-secret'>   Optional: false
+    Mounts:         <none>
+  Volumes:          <none>
+  Node-Selectors:   <none>
+  Tolerations:      <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  uniflow-backend-84869d956f (0/0 replicas created), uniflow-backend-58456f5f86 (0/0 replicas created)
+NewReplicaSet:   uniflow-backend-6c56558777 (2/2 replicas created)
+Events:
+  Type    Reason             Age                    From                   Message
+  ----    ------             ----                   ----                   -------
+  Normal  ScalingReplicaSet  12m                    deployment-controller  Scaled up replica set uniflow-backend-6c56558777 from 0 to 2
+  Normal  ScalingReplicaSet  6m24s                  deployment-controller  Scaled down replica set uniflow-backend-6c56558777 from 2 to 1
+  Normal  ScalingReplicaSet  5m59s                  deployment-controller  Scaled down replica set uniflow-backend-6c56558777 from 1 to 0
+  Normal  ScalingReplicaSet  5m                     deployment-controller  Scaled up replica set uniflow-backend-58456f5f86 from 0 to 1
+  Normal  ScalingReplicaSet  4m34s                  deployment-controller  Scaled up replica set uniflow-backend-58456f5f86 from 1 to 2
+  Normal  ScalingReplicaSet  3m39s (x2 over 6m50s)  deployment-controller  Scaled up replica set uniflow-backend-84869d956f from 0 to 1
+  Normal  ScalingReplicaSet  3m14s (x2 over 6m24s)  deployment-controller  Scaled up replica set uniflow-backend-84869d956f from 1 to 2
+  Normal  ScalingReplicaSet  119s (x2 over 4m34s)   deployment-controller  Scaled down replica set uniflow-backend-84869d956f from 2 to 1
+  Normal  ScalingReplicaSet  119s (x4 over 3m14s)   deployment-controller  (combined from similar events): Scaled up replica set uniflow-backend-6c56558777 from 1 to 2
+  Normal  ScalingReplicaSet  94s (x2 over 4m14s)    deployment-controller  Scaled down replica set uniflow-backend-84869d956f from 1 to 0

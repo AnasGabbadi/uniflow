@@ -1,0 +1,200 @@
+# IP-65 - Etape 3 : résilience, suppression d'un Pod de l'API pendant le trafic
+# 2026-12-07T19:39:09Z
+# Trafic : boucle de 120 requêtes (une toutes les 0,5 s) vers http://localhost:8081/api/formations
+# (kubectl port-forward svc/uniflow-frontend 8081:80 -> Nginx -> Service uniflow-backend)
+
+## AVANT
+$ kubectl get pods -n uniflow -l app=uniflow-backend -o wide
+NAME                              READY   STATUS    RESTARTS        AGE    IP           NODE       NOMINATED NODE   READINESS GATES
+uniflow-backend-6765f85b7-4f2gr   1/1     Running   0               84s    10.244.0.6   minikube   <none>           <none>
+uniflow-backend-6765f85b7-jkwqk   1/1     Running   1 (3m14s ago)   2d7h   10.244.0.5   minikube   <none>           <none>
+uniflow-backend-6765f85b7-zw4w8   1/1     Running   0               50s    10.244.0.7   minikube   <none>           <none>
+
+$ endpoints (adresse, pod, ready)
+10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+10.244.0.6	uniflow-backend-6765f85b7-4f2gr	ready=true	terminating=false
+10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+
+## SUPPRESSION (19:39:24)
+$ kubectl delete pod uniflow-backend-6765f85b7-4f2gr -n uniflow --wait=false
+pod "uniflow-backend-6765f85b7-4f2gr" deleted from uniflow namespace
+
+## SUIVI (toutes les ~2 s)
+--- 19:39:25
+uniflow-backend-6765f85b7-4f2gr   true    Running   10.244.0.6   2026-12-07T19:39:55Z
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Pending   <none>       <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+--- 19:39:27
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:29
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:31
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:33
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:35
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:38
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:40
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:42
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:45
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:47
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:49
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:51
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:53
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:55
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:39:58
+uniflow-backend-6765f85b7-jkwqk   true    Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   false   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true    Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=false	terminating=false
+--- 19:40:00
+uniflow-backend-6765f85b7-jkwqk   true   Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   true   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true   Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=true	terminating=false
+--- 19:40:02
+uniflow-backend-6765f85b7-jkwqk   true   Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   true   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true   Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=true	terminating=false
+--- 19:40:04
+uniflow-backend-6765f85b7-jkwqk   true   Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   true   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true   Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=true	terminating=false
+--- 19:40:06
+uniflow-backend-6765f85b7-jkwqk   true   Running   10.244.0.5   <none>
+uniflow-backend-6765f85b7-qgdh9   true   Running   10.244.0.8   <none>
+uniflow-backend-6765f85b7-zw4w8   true   Running   10.244.0.7   <none>
+  endpoints:
+    10.244.0.5	uniflow-backend-6765f85b7-jkwqk	ready=true	terminating=false
+    10.244.0.7	uniflow-backend-6765f85b7-zw4w8	ready=true	terminating=false
+    10.244.0.8	uniflow-backend-6765f85b7-qgdh9	ready=true	terminating=false
+
+## APRÈS
+$ kubectl get pods -n uniflow -l app=uniflow-backend -o wide
+NAME                              READY   STATUS    RESTARTS        AGE     IP           NODE       NOMINATED NODE   READINESS GATES
+uniflow-backend-6765f85b7-jkwqk   1/1     Running   1 (4m59s ago)   2d7h    10.244.0.5   minikube   <none>           <none>
+uniflow-backend-6765f85b7-qgdh9   1/1     Running   0               90s     10.244.0.8   minikube   <none>           <none>
+uniflow-backend-6765f85b7-zw4w8   1/1     Running   0               2m35s   10.244.0.7   minikube   <none>           <none>
+
+$ kubectl get pod uniflow-backend-6765f85b7-qgdh9 (création / Ready)
+création : 2026-12-07T19:39:25Z
+Ready    : 2026-12-07T19:39:59Z
+
+## RÉSUMÉ
+- Pod supprimé : uniflow-backend-6765f85b7-4f2gr (10.244.0.6) à 19:39:24 UTC.
+- Le ReplicaSet crée immédiatement uniflow-backend-6765f85b7-qgdh9 (19:39:25 UTC), Ready à 19:39:59 UTC : ~34 s.
+- Endpoints : 10.244.0.6 retiré dès 19:39:25 ; 10.244.0.8 apparaît en ready=false, puis ready=true seulement une fois le Pod Ready.
+- Pendant la bascule, le Service n'a envoyé le trafic qu'aux 2 Pods Ready (10.244.0.5 et 10.244.0.7).
+- Boucle de trafic : 120 requêtes, 120 en 200, 0 erreurs (temps de réponse max : 0.530 s). Détail : traffic-loop.log
